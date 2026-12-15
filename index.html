@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Integer Knapsack - Algoritma Greedy</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+
+        .navbar {
+            background: #0f172a; color: white; padding: 1rem 2rem;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .brand { font-size: 1.2rem; font-weight: 700; }
+        .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+        .tab-btn {
+            background: rgba(255,255,255,0.1); color: #cbd5e1; border: none;
+            padding: 0.55rem 0.95rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;
+        }
+        .tab-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card {
+            background: var(--card-bg); padding: 2rem; border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border);
+        }
+        .badge {
+            display: inline-block; background: #dbeafe; color: var(--primary-dark);
+            padding: 0.25rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;
+        }
+        h1, h2 { margin-bottom: 0.75rem; color: #0f172a; }
+        .highlight-box {
+            background: #eff6ff; border-left: 4px solid var(--primary);
+            padding: 1rem; margin: 1.25rem 0; border-radius: 0 8px 8px 0;
+        }
+        .elements-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.65rem; margin: 1rem 0 1.25rem;
+        }
+        .el-item { background: #f8fafc; border: 1px solid var(--border); padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.9rem; }
+        .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .preset-card {
+            text-align: left; background: #f8fafc; border: 2px solid var(--border);
+            padding: 1.25rem; border-radius: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .preset-card:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-2px); }
+        .preset-card h4 { margin-bottom: 0.4rem; color: var(--primary-dark); }
+        .preset-card p { font-size: 0.9rem; color: var(--muted); }
+
+        .capacity-box {
+            display: flex; align-items: center; gap: 1rem; background: #f8fafc;
+            padding: 1rem; border-radius: 8px; border: 1px solid var(--border); margin: 1rem 0;
+        }
+        .capacity-box input { width: 100px; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; font-weight: bold; }
+        .add-item-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .add-item-form input { padding: 0.6rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
+
+        .btn-primary {
+            background: var(--primary); color: white; border: none; padding: 0.65rem 1.15rem;
+            border-radius: 6px; font-weight: 600; cursor: pointer;
+        }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary {
+            background: #475569; color: white; border: none; padding: 0.65rem 1rem;
+            border-radius: 6px; font-weight: 600; cursor: pointer;
+        }
+        .btn-secondary:hover { background: #334155; }
+        .btn-danger {
+            background: #ef4444; color: white; border: none; padding: 0.45rem 0.8rem;
+            border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
+        }
+        .btn-danger:hover { background: #dc2626; }
+
+        .table-wrapper { overflow-x: auto; }
+        .data-table, .dp-matrix { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
+        .data-table th, .data-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+        .data-table th { background: #f8fafc; font-weight: 700; color: #334155; }
+        .density-pill { background: #e0f2fe; color: #0369a1; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.85rem; }
+
+        .strategy-selector { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+        .strat-btn {
+            background: #f1f5f9; border: 2px solid #cbd5e1; color: #334155;
+            padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer;
+        }
+        .strat-btn.active { background: #eff6ff; border-color: var(--primary); color: var(--primary-dark); }
+        .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+        .step-badge { margin-left: auto; font-weight: 700; color: var(--primary-dark); background: #eff6ff; padding: 0.4rem 0.8rem; border-radius: 6px; }
+
+        .bag-visual-box { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 10px; padding: 1.1rem; margin-bottom: 1rem; }
+        .bag-stats { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
+        .total-profit-badge { background: #dcfce7; color: #166534; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
+        .progress-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); transition: width 0.3s ease; }
+
+        .explanation-box {
+            background: #f8fafc; border-left: 4px solid #0f172a; padding: 0.9rem 1.1rem;
+            border-radius: 0 8px 8px 0; margin-bottom: 1.25rem; min-height: 70px; font-size: 0.95rem;
+        }
+        .active-sim-row { outline: 2px solid var(--primary); }
+        .row-taken { background: #f0fdf4; }
+        .row-skipped { background: #f8fafc; color: #64748b; }
+        .badge-taken { background: #dcfce7; color: #166534; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 5px; font-size: 0.85rem; }
+        .badge-skipped { background: #fee2e2; color: #991b1b; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 5px; font-size: 0.85rem; }
+
+        .dp-matrix th, .dp-matrix td { border: 1px solid #cbd5e1; padding: 0.6rem 0.5rem; text-align: center; }
+        .dp-matrix th { background: #1e293b; color: white; }
+        .dp-matrix .row-header { text-align: left; background: #f1f5f9; font-weight: 600; }
+        .cell-one { background: #dbeafe; color: #1e40af; font-weight: 800; }
+        .cell-opt-one { background: #bbf7d0; color: #166534; font-weight: 800; }
+        .cell-zero { color: #94a3b8; }
+        .summary-row td { background: #f8fafc; border-top: 2px solid #94a3b8; }
+
+        /* Styling Halaman Kesimpulan (Bagian 5) */
+        .pros-cons-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin: 1.25rem 0;
+        }
+        .pros-card {
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-top: 4px solid #16a34a;
+            padding: 1.25rem; border-radius: 10px;
+        }
+        .cons-card {
+            background: #fef2f2; border: 1px solid #fecaca; border-top: 4px solid #ef4444;
+            padding: 1.25rem; border-radius: 10px;
+        }
+        .pros-card h3 { color: #166534; margin-bottom: 0.75rem; }
+        .cons-card h3 { color: #991b1b; margin-bottom: 0.75rem; }
+        .styled-list { padding-left: 1.25rem; }
+        .styled-list li { margin-bottom: 0.55rem; font-size: 0.95rem; }
+        .nav-footer { display: flex; justify-content: flex-end; margin-top: 1rem; }
+    </style>
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="brand">🎒 Integer Knapsack • Algoritma Greedy</div>
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="openTab('tab1', this)">1. Konsep & Studi Kasus</button>
+            <button class="tab-btn" onclick="openTab('tab2', this)">2. Data & Densitas</button>
+            <button class="tab-btn" onclick="openTab('tab3', this)">3. Simulasi 3 Strategi</button>
+            <button class="tab-btn" onclick="openTab('tab4', this)">4. Komparasi Hasil</button>
+            <button class="tab-btn" onclick="openTab('tab5', this)">5. Kesimpulan & Evaluasi</button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <!-- BAGIAN 1: KONSEP & STUDI KASUS -->
+        <section id="tab1" class="tab-content active">
+            <div class="card">
+                <span class="badge">Bagian 1 • Konsep Dasar & Studi Kasus</span>
+                <h1>Integer Knapsack (0/1) dengan Algoritma Greedy</h1>
+                <p>Prinsip dasar Algoritma Greedy (<em>"Take what you can get now!"</em>): membentuk solusi langkah demi langkah dengan mengambil pilihan <strong>optimum lokal</strong> terbaik pada setiap langkah tanpa bisa mundur kembali ke langkah sebelumnya.</p>
+                
+                <div class="highlight-box">
+                    <strong>Formulasi Matematis:</strong><br>
+                    Maksimasi <code>F = Σ (pᵢ · xᵢ)</code> dengan kendala kapasitas <code>Σ (wᵢ · xᵢ) ≤ K</code>, di mana <code>xᵢ ∈ {0, 1}</code> (barang dimasukkan utuh ke dalam tas atau tidak diambil sama sekali).
+                </div>
+
+                <div class="elements-grid">
+                    <div class="el-item"><strong>1. Kandidat (C):</strong> Daftar perlengkapan/barang</div>
+                    <div class="el-item"><strong>2. Solusi (S):</strong> Barang terpilih (xᵢ = 1)</div>
+                    <div class="el-item"><strong>3. Seleksi:</strong> Profit / Weight / Density</div>
+                    <div class="el-item"><strong>4. Kelayakan:</strong> Total berat + wᵢ ≤ K</div>
+                </div>
+
+                <h3>Pilih Studi Kasus untuk Disimulasikan:</h3>
+                <div class="preset-grid">
+                    <button class="preset-card" onclick="loadGreedyPreset('gunung')">
+                        <h4>🏔️ Pendakian Gunung (Kapasitas K = 7 kg)</h4>
+                        <p>Memilih perlengkapan survival paling berharga. Pada kasus ini, strategi <strong>Greedy by Density</strong> berhasil menemukan <strong>solusi optimal (Total Nilai = 100)</strong>.</p>
+                    </button>
+                    <button class="preset-card" onclick="loadGreedyPreset('kargo')">
+                        <h4>🚚 Kargo Logistik (Kapasitas K = 10 ton)</h4>
+                        <p>Memilih muatan pengiriman bernilai tinggi. Studi kasus <em>counterexample</em> di mana <strong>ketiga strategi Greedy tidak optimal</strong> (49 vs Optimal 55).</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 2: PANEL INPUT & PERHITUNGAN DENSITAS -->
+        <section id="tab2" class="tab-content">
+            <div class="card">
+                <span class="badge">Bagian 2 • Himpunan Kandidat & Nilai Densitas</span>
+                <h2>Konfigurasi Kapasitas (K) & Daftar Barang</h2>
+                
+                <div class="capacity-box">
+                    <label for="capacity-input"><strong>Kapasitas Maksimal Tas (K):</strong></label>
+                    <input type="number" id="capacity-input" min="1" max="500" value="7" onchange="updateCapacity()">
+                </div>
+
+                <form class="add-item-form" onsubmit="addItem(event)">
+                    <input type="text" id="item-name" placeholder="Nama Barang (mis: Kamera)" required>
+                    <input type="number" id="item-weight" placeholder="Berat (wᵢ)" min="1" required>
+                    <input type="number" id="item-value" placeholder="Nilai / Profit (pᵢ)" min="1" required>
+                    <button type="submit" class="btn-primary">+ Tambah Barang</button>
+                </form>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Barang (i)</th>
+                                <th>Berat (wᵢ)</th>
+                                <th>Nilai / Profit (pᵢ)</th>
+                                <th>Densitas (pᵢ / wᵢ)</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="nav-footer">
+                    <button class="btn-primary" onclick="openTab('tab3', document.querySelectorAll('.tab-btn')[2])">
+                        Lanjut ke Simulasi 3 Strategi Greedy →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 3: SIMULASI STEP-BY-STEP 3 STRATEGI GREEDY -->
+        <section id="tab3" class="tab-content">
+            <div class="card">
+                <span class="badge">Bagian 3 • Simulasi Fungsi Seleksi & Uji Kelayakan</span>
+                <h2>Simulasi Langkah demi Langkah Algoritma Greedy</h2>
+
+                <div class="strategy-selector">
+                    <button class="strat-btn active" id="btn-strat-profit" onclick="selectGreedyStrategy('profit')">
+                        1. Greedy by Profit (pᵢ terbesar)
+                    </button>
+                    <button class="strat-btn" id="btn-strat-weight" onclick="selectGreedyStrategy('weight')">
+                        2. Greedy by Weight (wᵢ teringan)
+                    </button>
+                    <button class="strat-btn" id="btn-strat-density" onclick="selectGreedyStrategy('density')">
+                        3. Greedy by Density (pᵢ/wᵢ terbesar)
+                    </button>
+                </div>
+
+                <div class="sim-controls">
+                    <button class="btn-primary" onclick="nextGreedyStep()">⏭ Evaluasi Barang Berikutnya</button>
+                    <button id="btn-autoplay" class="btn-secondary" onclick="toggleGreedyAutoPlay()">▶ Putar Otomatis</button>
+                    <button class="btn-secondary" onclick="finishGreedySim()">⏩ Selesaikan Strategi Ini</button>
+                    <button class="btn-danger" onclick="resetGreedySim()">🔄 Reset</button>
+                    <span id="step-counter" class="step-badge">Langkah: 0 / 0</span>
+                </div>
+
+                <div class="bag-visual-box">
+                    <div class="bag-stats">
+                        <div><strong>Kapasitas Terpakai:</strong> <span id="sim-weight-text">0 / 7</span></div>
+                        <div class="total-profit-badge">Total Nilai Sementara: <span id="sim-profit-text">0</span></div>
+                    </div>
+                    <div class="progress-track">
+                        <div id="sim-capacity-fill" class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div id="greedy-explanation" class="explanation-box">
+                    Pilih strategi di atas dan klik <strong>"Evaluasi Barang Berikutnya"</strong> untuk melihat urutan seleksi barang.
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Urutan Seleksi</th>
+                                <th>Nama Barang</th>
+                                <th>Berat (wᵢ)</th>
+                                <th>Nilai (pᵢ)</th>
+                                <th>Densitas (pᵢ/wᵢ)</th>
+                                <th>Uji Kelayakan & Keputusan (xᵢ)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="greedy-sim-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="nav-footer">
+                    <button class="btn-primary" onclick="openTab('tab4', document.querySelectorAll('.tab-btn')[3])">
+                        Lanjut ke Perbandingan Hasil →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 4: TABEL KOMPARASI 3 STRATEGI VS SOLUSI OPTIMAL -->
+        <section id="tab4" class="tab-content">
+            <div class="card">
+                <span class="badge">Bagian 4 • Evaluasi Optimum Global vs Sub-Optimum</span>
+                <h2>Perbandingan 3 Strategi Greedy vs Solusi Optimal</h2>
+                <p>Tabel berikut membandingkan keputusan biner (<code>1</code> = diambil, <code>0</code> = tidak diambil) dari ketiga strategi Greedy melawan solusi optimal eksak.</p>
+
+                <div id="comparison-alert" class="highlight-box"></div>
+
+                <div class="table-wrapper">
+                    <table class="dp-matrix">
+                        <thead>
+                            <tr>
+                                <th rowspan="2">Barang (i)</th>
+                                <th colspan="3">Properti Barang</th>
+                                <th colspan="3">Keputusan Algoritma Greedy (xᵢ)</th>
+                                <th rowspan="2" style="background:#166534;">Solusi Optimal</th>
+                            </tr>
+                            <tr>
+                                <th>wᵢ</th>
+                                <th>pᵢ</th>
+                                <th>pᵢ / wᵢ</th>
+                                <th>By Profit</th>
+                                <th>By Weight</th>
+                                <th>By Density</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table-body"></tbody>
+                    </table>
+                </div>
+
+                <div class="nav-footer">
+                    <button class="btn-primary" onclick="openTab('tab5', document.querySelectorAll('.tab-btn')[4])">
+                        Lanjut ke Kesimpulan & Evaluasi →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN 5: KESIMPULAN, KELEBIHAN & KEKURANGAN -->
+        <section id="tab5" class="tab-content">
+            <div class="card">
+                <span class="badge">Bagian 5 • Kesimpulan & Evaluasi Algoritma</span>
+                <h2>Kelebihan & Kekurangan Greedy pada Integer Knapsack</h2>
+                <p>Berdasarkan simulasi studi kasus <strong>Pendakian Gunung</strong> dan <strong>Kargo Logistik</strong> sebelumnya, berikut adalah evaluasi penerapan Algoritma Greedy pada persoalan <em>0/1 Integer Knapsack</em>:</p>
+
+                <div class="pros-cons-grid">
+                    <div class="pros-card">
+                        <h3>✅ Kelebihan Algoritma Greedy</h3>
+                        <ul class="styled-list">
+                            <li><strong>Sangat Cepat & Efisien:</strong> Kompleksitas waktu hanya <strong>O(n log n)</strong> (untuk pengurutan kandidat) diikuti 1 kali iterasi <strong>O(n)</strong>, jauh lebih cepat daripada <em>Exhaustive Search</em> <strong>O(n · 2ⁿ)</strong>.</li>
+                            <li><strong>Sederhana & Mudah Diimplementasikan:</strong> Tidak memerlukan tabel matriks berukuran besar seperti <em>Dynamic Programming</em> sehingga hemat memori (<strong>O(1)</strong> ruang tambahan).</li>
+                            <li><strong>Solusi Hampiran (Approximation) yang Baik:</strong> Untuk data berskala sangat besar di mana waktu komputasi menjadi prioritas, strategi <em>Greedy by Density</em> umumnya memberikan hasil yang mendekati optimal.</li>
+                        </ul>
+                    </div>
+
+                    <div class="cons-card">
+                        <h3>⚠️ Kekurangan pada Integer Knapsack</h3>
+                        <ul class="styled-list">
+                            <li><strong>Tidak Menjamin Solusi Optimal Global:</strong> Karena barang tidak boleh dipecah (<code>xᵢ ∈ {0, 1}</code>), keputusan rakus di awal sering menyisakan ruang kosong di tas yang tidak bisa diisi barang lain (terjebak di <em>pseudo-optimum</em>, seperti pada kasus <strong>Kargo Logistik</strong>).</li>
+                            <li><strong>Tidak Bisa Mundur (No Backtracking):</strong> Sekali barang dimasukkan ke dalam tas, keputusan tersebut bersifat permanen meskipun ternyata menghalangi kombinasi barang lain yang total nilainya lebih besar.</li>
+                            <li><strong>Bergantung pada Fungsi Seleksi:</strong> Pemilihan strategi (<em>Profit</em>, <em>Weight</em>, atau <em>Density</em>) memberikan hasil yang berbeda-beda tergantung distribusi bobot dan nilai data.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Aspek Perbandingan</th>
+                                <th>Algoritma Greedy</th>
+                                <th>Dynamic Programming</th>
+                                <th>Exhaustive Search</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Jaminan Optimal (0/1 Knapsack)</strong></td>
+                                <td>❌ Tidak selalu (Sub-optimal)</td>
+                                <td>✅ Selalu Optimal</td>
+                                <td>✅ Selalu Optimal</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Kompleksitas Waktu</strong></td>
+                                <td><strong>O(n log n)</strong> (Sangat cepat)</td>
+                                <td><strong>O(n × K)</strong> (Polinomial semu)</td>
+                                <td><strong>O(n · 2ⁿ)</strong> (Eksponensial)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Kapan Sebaiknya Digunakan?</strong></td>
+                                <td>Saat butuh jawaban cepat untuk data sangat besar atau pada <em>Fractional Knapsack</em>.</td>
+                                <td>Saat kapasitas <strong>K</strong> wajar dan wajib mendapatkan solusi terbaik mutlak.</td>
+                                <td>Hanya untuk jumlah barang <strong>n</strong> yang sangat kecil.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>Kesimpulan Utama:</strong> Algoritma Greedy bekerja sangat cepat dan sederhana untuk memecahkan persoalan optimasi, namun pada <strong>Integer Knapsack (0/1)</strong> hasilnya hanya bersifat <em>heuristik / hampiran</em>. Algoritma Greedy baru dijamin <strong>100% optimal</strong> apabila barang diperbolehkan dipecah (<em>Fractional Knapsack</em>) menggunakan strategi <em>Density (pᵢ/wᵢ)</em>.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        var appState = {
+            capacity: 7,
+            items: [
+                { id: 1, name: "Tenda Ringan", weight: 3, value: 45 },
+                { id: 2, name: "Kompor Portable", weight: 2, value: 30 },
+                { id: 3, name: "Sleeping Bag", weight: 4, value: 40 },
+                { id: 4, name: "P3K & Senter", weight: 1, value: 25 },
+                { id: 5, name: "Jaket Gunung", weight: 2, value: 20 }
+            ]
+        };
+
+        var greedyPresets = {
+            gunung: {
+                capacity: 7,
+                items: [
+                    { id: 1, name: "Tenda Ringan", weight: 3, value: 45 },
+                    { id: 2, name: "Kompor Portable", weight: 2, value: 30 },
+                    { id: 3, name: "Sleeping Bag", weight: 4, value: 40 },
+                    { id: 4, name: "P3K & Senter", weight: 1, value: 25 },
+                    { id: 5, name: "Jaket Gunung", weight: 2, value: 20 }
+                ]
+            },
+            kargo: {
+                capacity: 10,
+                items: [
+                    { id: 1, name: "Mesin Generator", weight: 10, value: 40 },
+                    { id: 2, name: "Perangkat Medis", weight: 5, value: 35 },
+                    { id: 3, name: "Panel Surya", weight: 5, value: 20 },
+                    { id: 4, name: "Logistik Makanan", weight: 2, value: 4 },
+                    { id: 5, name: "Kotak Obat", weight: 1, value: 10 }
+                ]
+            }
+        };
+
+        function openTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(function(tab) { tab.classList.remove('active'); });
+            document.querySelectorAll('.tab-btn').forEach(function(btn) { btn.classList.remove('active'); });
+
+            var targetTab = document.getElementById(tabId);
+            if (targetTab) targetTab.classList.add('active');
+            if (btnElement) btnElement.classList.add('active');
+
+            if (tabId === 'tab2') renderInputPanel();
+            if (tabId === 'tab3') initGreedySimulation();
+            if (tabId === 'tab4') renderComparisonTable();
+        }
+
+        function loadGreedyPreset(key) {
+            var selected = greedyPresets[key];
+            if (!selected) return;
+            appState.capacity = selected.capacity;
+            appState.items = selected.items.map(function(item) {
+                return { id: item.id, name: item.name, weight: item.weight, value: item.value };
+            });
+            renderInputPanel();
+            var tab2Btn = document.querySelectorAll('.tab-btn')[1];
+            openTab('tab2', tab2Btn);
+        }
+
+        function renderInputPanel() {
+            var capInput = document.getElementById('capacity-input');
+            if (capInput) capInput.value = appState.capacity;
+
+            var tbody = document.getElementById('items-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            if (appState.items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada kandidat barang.</td></tr>';
+                return;
+            }
+
+            appState.items.forEach(function(item, index) {
+                var density = (item.value / item.weight).toFixed(2);
+                var row = document.createElement('tr');
+                row.innerHTML =
+                    '<td><strong>' + (index + 1) + '.</strong> ' + item.name + '</td>' +
+                    '<td>' + item.weight + '</td>' +
+                    '<td>' + item.value + '</td>' +
+                    '<td><span class="density-pill">' + density + '</span></td>' +
+                    '<td><button class="btn-danger" onclick="removeItem(' + item.id + ')">Hapus</button></td>';
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateCapacity() {
+            var val = parseInt(document.getElementById('capacity-input').value, 10);
+            if (val >= 1) {
+                appState.capacity = val;
+            } else {
+                alert("Kapasitas K harus minimal 1.");
+                document.getElementById('capacity-input').value = appState.capacity;
+            }
+        }
+
+        function addItem(event) {
+            event.preventDefault();
+            var nameInput = document.getElementById('item-name');
+            var weightInput = document.getElementById('item-weight');
+            var valueInput = document.getElementById('item-value');
+
+            var name = nameInput.value.trim();
+            var weight = parseInt(weightInput.value, 10);
+            var value = parseInt(valueInput.value, 10);
+
+            if (!name || isNaN(weight) || isNaN(value) || weight < 1 || value < 1) {
+                alert("Masukkan nama barang, berat, dan nilai yang valid.");
+                return;
+            }
+
+            var maxId = 0;
+            appState.items.forEach(function(i) { if (i.id > maxId) maxId = i.id; });
+            appState.items.push({ id: maxId + 1, name: name, weight: weight, value: value });
+
+            nameInput.value = '';
+            weightInput.value = '';
+            valueInput.value = '';
+            renderInputPanel();
+        }
+
+        function removeItem(id) {
+            appState.items = appState.items.filter(function(item) { return item.id !== id; });
+            renderInputPanel();
+        }
+
+        var activeStrategy = 'profit';
+        var simSteps = [];
+        var simIndex = -1;
+        var simTimer = null;
+
+        function solveKnapsackGreedy(items, capacity, strategy) {
+            var candidates = items.map(function(item, idx) {
+                return {
+                    id: item.id,
+                    name: item.name,
+                    weight: item.weight,
+                    value: item.value,
+                    originalIndex: idx,
+                    density: item.value / item.weight
+                };
+            });
+
+            if (strategy === 'profit') {
+                candidates.sort(function(a, b) { return b.value - a.value; });
+            } else if (strategy === 'weight') {
+                candidates.sort(function(a, b) { return a.weight - b.weight; });
+            } else if (strategy === 'density') {
+                candidates.sort(function(a, b) { return b.density - a.density; });
+            }
+
+            var currentWeight = 0;
+            var currentProfit = 0;
+            var decisions = new Array(items.length).fill(0);
+            var steps = [];
+
+            candidates.forEach(function(cand, orderIdx) {
+                var isFeasible = (currentWeight + cand.weight <= capacity);
+                var explanation = "";
+
+                if (isFeasible) {
+                    currentWeight += cand.weight;
+                    currentProfit += cand.value;
+                    decisions[cand.originalIndex] = 1;
+                    explanation = 'Barang <strong>' + cand.name + '</strong> diperiksa. Uji kelayakan: berat saat ini + ' + cand.weight + ' = <strong>' + currentWeight + ' ≤ ' + capacity + '</strong> (LAYAK).<br>Keputusan: Masukkan ke dalam tas (<strong>x<sub>i</sub> = 1</strong>). Total nilai menjadi <strong>' + currentProfit + '</strong>.';
+                } else {
+                    decisions[cand.originalIndex] = 0;
+                    explanation = 'Barang <strong>' + cand.name + '</strong> diperiksa. Uji kelayakan: ' + currentWeight + ' + ' + cand.weight + ' = <strong>' + (currentWeight + cand.weight) + ' > ' + capacity + '</strong> (TIDAK LAYAK / Melebihi kapasitas tas).<br>Keputusan: Barang ditinggalkan (<strong>x<sub>i</sub> = 0</strong>).';
+                }
+
+                steps.push({
+                    order: orderIdx + 1,
+                    item: cand,
+                    feasible: isFeasible,
+                    accWeight: currentWeight,
+                    accProfit: currentProfit,
+                    explanation: explanation
+                });
+            });
+
+            return { decisions: decisions, totalWeight: currentWeight, totalProfit: currentProfit, steps: steps };
+        }
+
+        function selectGreedyStrategy(strategy) {
+            activeStrategy = strategy;
+            document.querySelectorAll('.strat-btn').forEach(function(b) { b.classList.remove('active'); });
+            var activeBtn = document.getElementById('btn-strat-' + strategy);
+            if (activeBtn) activeBtn.classList.add('active');
+            initGreedySimulation();
+        }
+
+        function initGreedySimulation() {
+            stopGreedyAutoPlay();
+            var tbody = document.getElementById('greedy-sim-body');
+            if (!tbody) return;
+
+            if (appState.items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#ef4444;">Daftar barang kosong.</td></tr>';
+                return;
+            }
+
+            var result = solveKnapsackGreedy(appState.items, appState.capacity, activeStrategy);
+            simSteps = result.steps;
+            simIndex = -1;
+
+            tbody.innerHTML = '';
+            simSteps.forEach(function(step, idx) {
+                var tr = document.createElement('tr');
+                tr.id = 'greedy-row-' + idx;
+                tr.innerHTML =
+                    '<td><strong>#' + step.order + '</strong></td>' +
+                    '<td>' + step.item.name + '</td>' +
+                    '<td>' + step.item.weight + '</td>' +
+                    '<td>' + step.item.value + '</td>' +
+                    '<td>' + step.item.density.toFixed(2) + '</td>' +
+                    '<td id="greedy-status-' + idx + '" style="color:#94a3b8;">Menunggu evaluasi...</td>';
+                tbody.appendChild(tr);
+            });
+
+            updateSimProgress(0, 0);
+            document.getElementById('step-counter').textContent = 'Langkah: 0 / ' + simSteps.length;
+
+            var stratLabel = activeStrategy === 'profit' ? 'Nilai Terbesar (pᵢ)' :
+                             activeStrategy === 'weight' ? 'Berat Teringan (wᵢ)' : 'Densitas Terbesar (pᵢ/wᵢ)';
+            document.getElementById('greedy-explanation').innerHTML =
+                'Daftar barang telah diurutkan berdasarkan <strong>' + stratLabel + '</strong>. Klik <strong>"Evaluasi Barang Berikutnya"</strong> untuk mulai memilih satu per satu.';
+        }
+
+        function nextGreedyStep() {
+            if (simIndex >= simSteps.length - 1) {
+                stopGreedyAutoPlay();
+                return;
+            }
+
+            document.querySelectorAll('#greedy-sim-body tr').forEach(function(r) { r.classList.remove('active-sim-row'); });
+
+            simIndex++;
+            var step = simSteps[simIndex];
+            var row = document.getElementById('greedy-row-' + simIndex);
+            var statusCell = document.getElementById('greedy-status-' + simIndex);
+
+            if (row) {
+                row.classList.add('active-sim-row');
+                row.classList.add(step.feasible ? 'row-taken' : 'row-skipped');
+            }
+            if (statusCell) {
+                statusCell.innerHTML = step.feasible
+                    ? '<span class="badge-taken">✔ LAYAK → Masuk Tas (x = 1)</span>'
+                    : '<span class="badge-skipped">✖ PENUH → Ditinggal (x = 0)</span>';
+            }
+
+            updateSimProgress(step.accWeight, step.accProfit);
+            document.getElementById('greedy-explanation').innerHTML = step.explanation;
+            document.getElementById('step-counter').textContent = 'Langkah: ' + (simIndex + 1) + ' / ' + simSteps.length;
+        }
+
+        function finishGreedySim() {
+            stopGreedyAutoPlay();
+            while (simIndex < simSteps.length - 1) {
+                nextGreedyStep();
+            }
+        }
+
+        function toggleGreedyAutoPlay() {
+            var btn = document.getElementById('btn-autoplay');
+            if (simTimer) {
+                stopGreedyAutoPlay();
+            } else {
+                if (simIndex >= simSteps.length - 1) initGreedySimulation();
+                btn.textContent = "⏸ Jeda";
+                simTimer = setInterval(function() {
+                    if (simIndex >= simSteps.length - 1) stopGreedyAutoPlay();
+                    else nextGreedyStep();
+                }, 800);
+            }
+        }
+
+        function stopGreedyAutoPlay() {
+            if (simTimer) {
+                clearInterval(simTimer);
+                simTimer = null;
+            }
+            var btn = document.getElementById('btn-autoplay');
+            if (btn) btn.textContent = "▶ Putar Otomatis";
+        }
+
+        function resetGreedySim() {
+            initGreedySimulation();
+        }
+
+        function updateSimProgress(usedW, profit) {
+            var maxK = appState.capacity;
+            var pct = maxK > 0 ? Math.min(100, Math.round((usedW / maxK) * 100)) : 0;
+            document.getElementById('sim-weight-text').textContent = usedW + ' / ' + maxK + ' (' + pct + '%)';
+            document.getElementById('sim-profit-text').textContent = profit;
+            document.getElementById('sim-capacity-fill').style.width = pct + '%';
+        }
+
+        function getExactOptimalSolution(items, K) {
+            var n = items.length;
+            var bestProfit = 0;
+            var bestWeight = 0;
+            var bestVector = new Array(n).fill(0);
+
+            function search(idx, w, p, vec) {
+                if (idx === n) {
+                    if (p > bestProfit) {
+                        bestProfit = p;
+                        bestWeight = w;
+                        bestVector = vec.slice();
+                    }
+                    return;
+                }
+                vec[idx] = 0;
+                search(idx + 1, w, p, vec);
+
+                if (w + items[idx].weight <= K) {
+                    vec[idx] = 1;
+                    search(idx + 1, w + items[idx].weight, p + items[idx].value, vec);
+                    vec[idx] = 0;
+                }
+            }
+
+            search(0, 0, 0, new Array(n).fill(0));
+            return { decisions: bestVector, totalWeight: bestWeight, totalProfit: bestProfit };
+        }
+
+        function renderComparisonTable() {
+            var tbody = document.getElementById('comparison-table-body');
+            var alertBox = document.getElementById('comparison-alert');
+            if (!tbody || !alertBox) return;
+
+            if (appState.items.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8">Belum ada data barang.</td></tr>';
+                return;
+            }
+
+            var K = appState.capacity;
+            var resProfit = solveKnapsackGreedy(appState.items, K, 'profit');
+            var resWeight = solveKnapsackGreedy(appState.items, K, 'weight');
+            var resDensity = solveKnapsackGreedy(appState.items, K, 'density');
+            var resOptimal = getExactOptimalSolution(appState.items, K);
+
+            var html = '';
+            appState.items.forEach(function(item, i) {
+                var dens = (item.value / item.weight).toFixed(2);
+                html +=
+                    '<tr>' +
+                        '<td class="row-header">' + (i + 1) + '. ' + item.name + '</td>' +
+                        '<td>' + item.weight + '</td>' +
+                        '<td>' + item.value + '</td>' +
+                        '<td>' + dens + '</td>' +
+                        '<td class="' + (resProfit.decisions[i] ? 'cell-one' : 'cell-zero') + '">' + resProfit.decisions[i] + '</td>' +
+                        '<td class="' + (resWeight.decisions[i] ? 'cell-one' : 'cell-zero') + '">' + resWeight.decisions[i] + '</td>' +
+                        '<td class="' + (resDensity.decisions[i] ? 'cell-one' : 'cell-zero') + '">' + resDensity.decisions[i] + '</td>' +
+                        '<td class="' + (resOptimal.decisions[i] ? 'cell-opt-one' : 'cell-zero') + '">' + resOptimal.decisions[i] + '</td>' +
+                    '</tr>';
+            });
+
+            html +=
+                '<tr class="summary-row">' +
+                    '<td colspan="4" style="text-align:right;"><strong>Total Berat (Kapasitas K = ' + K + ')</strong></td>' +
+                    '<td>' + resProfit.totalWeight + '</td>' +
+                    '<td>' + resWeight.totalWeight + '</td>' +
+                    '<td>' + resDensity.totalWeight + '</td>' +
+                    '<td style="background:#dcfce7;">' + resOptimal.totalWeight + '</td>' +
+                '</tr>' +
+                '<tr class="summary-row">' +
+                    '<td colspan="4" style="text-align:right;"><strong>Total Nilai / Profit</strong></td>' +
+                    '<td><strong>' + resProfit.totalProfit + '</strong></td>' +
+                    '<td><strong>' + resWeight.totalProfit + '</strong></td>' +
+                    '<td><strong>' + resDensity.totalProfit + '</strong></td>' +
+                    '<td style="background:#16a34a; color:white;"><strong>' + resOptimal.totalProfit + '</strong></td>' +
+                '</tr>';
+
+            tbody.innerHTML = html;
+
+            var bestGreedy = Math.max(resProfit.totalProfit, resWeight.totalProfit, resDensity.totalProfit);
+            if (bestGreedy === resOptimal.totalProfit) {
+                alertBox.style.borderLeftColor = "#16a34a";
+                alertBox.style.background = "#f0fdf4";
+                alertBox.innerHTML = '<strong>✔ Solusi Optimal Tercapai:</strong> Pada studi kasus ini, strategi Greedy terbaik menghasilkan total nilai <strong>' + bestGreedy + '</strong>, sama dengan Solusi Optimal!';
+            } else {
+                alertBox.style.borderLeftColor = "#ef4444";
+                alertBox.style.background = "#fef2f2";
+                alertBox.innerHTML = '<strong>⚠ Pseudo-Optimum (Greedy Belum Optimal):</strong> Total nilai tertinggi dari ketiga strategi Greedy hanya <strong>' + bestGreedy + '</strong>, sedangkan Solusi Optimal sebenarnya adalah <strong>' + resOptimal.totalProfit + '</strong>. Ini menunjukkan bahwa Algoritma Greedy tidak selalu menjamin solusi optimal pada Integer Knapsack.';
+            }
+        }
+
+        renderInputPanel();
+        initGreedySimulation();
+    </script>
+</body>
+</html>
