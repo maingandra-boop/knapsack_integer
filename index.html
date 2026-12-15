@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulasi Integer Knapsack - Algoritma Greedy</title>
+    <title>0/1 Integer Knapsack • Algoritma Greedy</title>
     <style>
         :root {
             --primary: #2563eb;
@@ -17,103 +17,124 @@
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
         body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
 
+        /* Navbar */
         .navbar {
-            background: #0f172a; color: white; padding: 1rem 2rem;
+            background: #0f172a; color: white; padding: 0.9rem 2rem;
             display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 50;
         }
-        .brand { font-size: 1.2rem; font-weight: 700; }
-        .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-        .tab-btn {
+        .brand { font-size: 1.15rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+        .nav-btn {
             background: rgba(255,255,255,0.1); color: #cbd5e1; border: none;
-            padding: 0.55rem 0.95rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s;
+            padding: 0.55rem 0.95rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 0.9rem;
         }
-        .tab-btn:hover { background: rgba(255,255,255,0.2); color: white; }
-        .tab-btn.active { background: var(--primary); color: white; }
+        .nav-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+        .nav-btn.active { background: var(--primary); color: white; }
 
-        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
+        .container { max-width: 1020px; margin: 2rem auto; padding: 0 1rem; }
+        .view-section { display: none; animation: fadeIn 0.25s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Hero / Home Screen */
+        .hero-box {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: white; padding: 3rem 2rem; border-radius: 16px; text-align: center;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.2); margin-bottom: 2rem;
+        }
+        .hero-pill {
+            display: inline-block; background: rgba(255,255,255,0.15); color: #93c5fd;
+            padding: 0.3rem 0.9rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;
+        }
+        .hero-box h1 { font-size: 2.35rem; color: white; margin-bottom: 0.65rem; letter-spacing: -0.5px; }
+        .hero-slogan { font-size: 1.15rem; color: #cbd5e1; max-width: 680px; margin: 0 auto; }
+
+        .home-menu-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1.25rem;
+        }
+        .menu-portal-card {
+            background: white; border: 2px solid var(--border); border-radius: 14px; padding: 1.75rem;
+            text-align: left; cursor: pointer; transition: all 0.25s ease; display: flex; flex-direction: column; justify-content: space-between;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.04);
+        }
+        .menu-portal-card:hover {
+            border-color: var(--primary); transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(37, 99, 235, 0.15);
+        }
+        .portal-icon { font-size: 2.2rem; margin-bottom: 0.85rem; }
+        .menu-portal-card h3 { font-size: 1.25rem; color: #0f172a; margin-bottom: 0.5rem; }
+        .menu-portal-card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 1.25rem; }
+        .portal-cta { font-weight: 700; color: var(--primary); font-size: 0.92rem; }
+
+        /* Card & Common UI */
         .card {
             background: var(--card-bg); padding: 2rem; border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); margin-bottom: 1.5rem;
         }
+        .top-bar-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
         .badge {
             display: inline-block; background: #dbeafe; color: var(--primary-dark);
-            padding: 0.25rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; margin-bottom: 1rem;
+            padding: 0.25rem 0.85rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
         }
-        h1, h2 { margin-bottom: 0.75rem; color: #0f172a; }
+        h2 { margin-bottom: 0.75rem; color: #0f172a; }
+        h3 { margin: 1.1rem 0 0.5rem; color: #0f172a; }
         .highlight-box {
             background: #eff6ff; border-left: 4px solid var(--primary);
-            padding: 1rem; margin: 1.25rem 0; border-radius: 0 8px 8px 0;
+            padding: 1rem 1.2rem; margin: 1rem 0; border-radius: 0 8px 8px 0;
         }
-        .elements-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.65rem; margin: 1rem 0 1.25rem;
+        .formula-card {
+            background: #0f172a; color: #f8fafc; padding: 1.25rem; border-radius: 10px;
+            font-family: 'Consolas', monospace; margin: 1rem 0; line-height: 1.8;
         }
-        .el-item { background: #f8fafc; border: 1px solid var(--border); padding: 0.65rem 0.85rem; border-radius: 6px; font-size: 0.9rem; }
-        .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .formula-card span { color: #38bdf8; font-weight: bold; }
+
+        .elements-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+        .el-item { background: #f8fafc; border: 1px solid var(--border); padding: 0.85rem; border-radius: 8px; font-size: 0.92rem; }
+
+        .pros-cons-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-top: 1rem; }
+        .pros-card { background: #f0fdf4; border: 1px solid #bbf7d0; border-top: 4px solid #16a34a; padding: 1.25rem; border-radius: 10px; }
+        .cons-card { background: #fef2f2; border: 1px solid #fecaca; border-top: 4px solid #ef4444; padding: 1.25rem; border-radius: 10px; }
+        .styled-list { padding-left: 1.25rem; }
+        .styled-list li { margin-bottom: 0.5rem; font-size: 0.92rem; }
+
+        /* Buttons */
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 0.65rem 1.15rem; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: #16a34a; color: white; border: none; padding: 0.75rem 1.4rem; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 1rem; transition: 0.2s; }
+        .btn-success:hover { background: #15803d; }
+        .btn-secondary { background: #475569; color: white; border: none; padding: 0.65rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .btn-secondary:hover { background: #334155; }
+        .btn-outline { background: white; color: var(--primary-dark); border: 1px solid var(--primary); padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+        .btn-outline:hover { background: #eff6ff; }
+        .btn-danger { background: #ef4444; color: white; border: none; padding: 0.45rem 0.8rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+        .btn-danger:hover { background: #dc2626; }
+
+        /* Case Selection & Input */
+        .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem; }
         .preset-card {
             text-align: left; background: #f8fafc; border: 2px solid var(--border);
             padding: 1.25rem; border-radius: 10px; cursor: pointer; transition: 0.2s;
         }
         .preset-card:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-2px); }
+        .preset-card.custom-case { border-style: dashed; border-color: #6366f1; background: #eef2ff; }
         .preset-card h4 { margin-bottom: 0.4rem; color: var(--primary-dark); }
         .preset-card p { font-size: 0.9rem; color: var(--muted); }
 
         .capacity-box {
-            display: flex; align-items: center; gap: 1rem; background: #f8fafc;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; background: #f8fafc;
             padding: 1rem; border-radius: 8px; border: 1px solid var(--border); margin: 1rem 0;
         }
         .capacity-box input { width: 100px; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; font-weight: bold; }
-        .add-item-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .add-item-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.75rem; margin-bottom: 1.25rem; }
         .add-item-form input { padding: 0.6rem 0.8rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; }
 
-        .btn-primary {
-            background: var(--primary); color: white; border: none; padding: 0.65rem 1.15rem;
-            border-radius: 6px; font-weight: 600; cursor: pointer;
-        }
-        .btn-primary:hover { background: var(--primary-dark); }
-        .btn-secondary {
-            background: #475569; color: white; border: none; padding: 0.65rem 1rem;
-            border-radius: 6px; font-weight: 600; cursor: pointer;
-        }
-        .btn-secondary:hover { background: #334155; }
-        .btn-danger {
-            background: #ef4444; color: white; border: none; padding: 0.45rem 0.8rem;
-            border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.85rem;
-        }
-        .btn-danger:hover { background: #dc2626; }
-
+        /* Tables */
         .table-wrapper { overflow-x: auto; }
         .data-table, .dp-matrix { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
         .data-table th, .data-table td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
         .data-table th { background: #f8fafc; font-weight: 700; color: #334155; }
         .density-pill { background: #e0f2fe; color: #0369a1; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.85rem; }
-
-        .strategy-selector { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
-        .strat-btn {
-            background: #f1f5f9; border: 2px solid #cbd5e1; color: #334155;
-            padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer;
-        }
-        .strat-btn.active { background: #eff6ff; border-color: var(--primary); color: var(--primary-dark); }
-        .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
-        .step-badge { margin-left: auto; font-weight: 700; color: var(--primary-dark); background: #eff6ff; padding: 0.4rem 0.8rem; border-radius: 6px; }
-
-        .bag-visual-box { background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 10px; padding: 1.1rem; margin-bottom: 1rem; }
-        .bag-stats { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.6rem; }
-        .total-profit-badge { background: #dcfce7; color: #166534; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
-        .progress-track { width: 100%; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #16a34a); transition: width 0.3s ease; }
-
-        .explanation-box {
-            background: #f8fafc; border-left: 4px solid #0f172a; padding: 0.9rem 1.1rem;
-            border-radius: 0 8px 8px 0; margin-bottom: 1.25rem; min-height: 70px; font-size: 0.95rem;
-        }
-        .active-sim-row { outline: 2px solid var(--primary); }
-        .row-taken { background: #f0fdf4; }
-        .row-skipped { background: #f8fafc; color: #64748b; }
-        .badge-taken { background: #dcfce7; color: #166534; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 5px; font-size: 0.85rem; }
-        .badge-skipped { background: #fee2e2; color: #991b1b; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 5px; font-size: 0.85rem; }
 
         .dp-matrix th, .dp-matrix td { border: 1px solid #cbd5e1; padding: 0.6rem 0.5rem; text-align: center; }
         .dp-matrix th { background: #1e293b; color: white; }
@@ -123,81 +144,273 @@
         .cell-zero { color: #94a3b8; }
         .summary-row td { background: #f8fafc; border-top: 2px solid #94a3b8; }
 
-        /* Styling Halaman Kesimpulan (Bagian 5) */
-        .pros-cons-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin: 1.25rem 0;
+        /* Simulation & Bag Visual */
+        .strategy-selector { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+        .strat-btn { background: #f1f5f9; border: 2px solid #cbd5e1; color: #334155; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .strat-btn.active { background: #eff6ff; border-color: var(--primary); color: var(--primary-dark); }
+        .sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+        .step-badge { margin-left: auto; font-weight: 700; color: var(--primary-dark); background: #eff6ff; padding: 0.4rem 0.8rem; border-radius: 6px; }
+
+        .bag-visual-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 1.25rem; margin-bottom: 1.25rem; }
+        .bag-stats { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; }
+        .total-profit-badge { background: #dcfce7; color: #166534; padding: 0.35rem 0.85rem; border-radius: 999px; font-weight: 700; font-size: 0.95rem; }
+        .knapsack-container-visual {
+            width: 100%; min-height: 68px; background: #e2e8f0; border: 2px dashed #64748b;
+            border-radius: 10px; display: flex; overflow: hidden; padding: 4px; gap: 4px; margin-bottom: 0.65rem;
         }
-        .pros-card {
-            background: #f0fdf4; border: 1px solid #bbf7d0; border-top: 4px solid #16a34a;
-            padding: 1.25rem; border-radius: 10px;
+        .bag-block {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            color: white; font-weight: 700; font-size: 0.8rem; border-radius: 6px; padding: 0.35rem;
+            text-align: center; transition: all 0.35s ease; overflow: hidden; white-space: nowrap;
         }
-        .cons-card {
-            background: #fef2f2; border: 1px solid #fecaca; border-top: 4px solid #ef4444;
-            padding: 1.25rem; border-radius: 10px;
+        .bag-block small { font-weight: 400; font-size: 0.72rem; }
+        .bag-empty-space { flex-grow: 1; display: flex; align-items: center; justify-content: center; color: #475569; font-size: 0.85rem; font-weight: 600; font-style: italic; }
+        .bag-chips-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+        .item-pill-tag { background: white; border: 1px solid #cbd5e1; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; }
+        .color-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        .explanation-box { background: #f8fafc; border-left: 4px solid #0f172a; padding: 0.9rem 1.1rem; border-radius: 0 8px 8px 0; margin-bottom: 1.25rem; min-height: 70px; font-size: 0.95rem; }
+        .active-sim-row { outline: 2px solid var(--primary); }
+        .row-taken { background: #f0fdf4; }
+        .row-skipped { background: #f8fafc; color: #64748b; }
+        .badge-taken { background: #dcfce7; color: #166534; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 5px; font-size: 0.85rem; }
+        .badge-skipped { background: #fee2e2; color: #991b1b; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 5px; font-size: 0.85rem; }
+
+        /* Mini-Game Hub & Modes */
+        .game-hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.15rem; margin-top: 1rem; }
+        .game-mode-card {
+            background: #f8fafc; border: 2px solid var(--border); border-radius: 12px; padding: 1.4rem;
+            cursor: pointer; transition: all 0.2s ease; display: flex; flex-direction: column; justify-content: space-between;
         }
-        .pros-card h3 { color: #166534; margin-bottom: 0.75rem; }
-        .cons-card h3 { color: #991b1b; margin-bottom: 0.75rem; }
-        .styled-list { padding-left: 1.25rem; }
-        .styled-list li { margin-bottom: 0.55rem; font-size: 0.95rem; }
-        .nav-footer { display: flex; justify-content: flex-end; margin-top: 1rem; }
+        .game-mode-card:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-3px); }
+        .game-mode-tag {
+            display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem;
+            border-radius: 999px; margin-bottom: 0.65rem; width: fit-content;
+        }
+        .rules-box { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 1.75rem; margin: 1rem 0; }
+        .rules-list { list-style: none; margin: 1rem 0 1.5rem; }
+        .rules-list li {
+            padding: 0.65rem 0.9rem; background: white; border: 1px solid var(--border);
+            border-radius: 8px; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.75rem;
+        }
+        .timer-pill {
+            background: #0f172a; color: #38bdf8; font-family: 'Consolas', monospace;
+            font-size: 1.3rem; font-weight: 800; padding: 0.35rem 0.95rem; border-radius: 8px; letter-spacing: 1px;
+        }
+        .timer-pill.urgent { background: #dc2626; color: white; animation: pulse 0.8s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        .game-header-bar {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;
+            background: #f8fafc; padding: 1rem; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 1rem;
+        }
+        .game-items-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.85rem; margin: 1rem 0 1.25rem; }
+        .game-item-card {
+            background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 10px; padding: 1rem;
+            cursor: pointer; transition: all 0.2s ease; user-select: none; position: relative;
+        }
+        .game-item-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .game-item-card.selected { background: #eff6ff; border-color: var(--primary); box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15); }
+        .game-item-card.locked { opacity: 0.55; cursor: not-allowed; transform: none; }
+        .game-item-card.evaluated-done { opacity: 0.45; cursor: not-allowed; background: #e2e8f0; border-color: #94a3b8; }
+        .game-item-card .check-icon {
+            position: absolute; top: 10px; right: 10px; width: 22px; height: 22px; border-radius: 50%;
+            border: 2px solid #94a3b8; display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 800; color: transparent;
+        }
+        .game-item-card.selected .check-icon { background: var(--primary); border-color: var(--primary); color: white; }
+        .game-item-title { font-weight: 700; font-size: 1rem; color: #0f172a; margin-bottom: 0.35rem; padding-right: 26px; }
+        .game-item-stats { font-size: 0.88rem; color: #475569; display: flex; justify-content: space-between; }
+        .overweight-warning { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 0.75rem 1rem; border-radius: 8px; font-weight: 600; margin-bottom: 1rem; display: none; }
+        .scoreboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-top: 1rem; }
+        .score-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+        .score-box.player-box { background: #eff6ff; border: 2px solid var(--primary); }
+        .score-box.optimal-box { background: #f0fdf4; border: 2px solid #16a34a; }
+        .score-box .s-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+        .score-box .s-val { font-size: 1.65rem; font-weight: 800; color: #0f172a; margin: 0.25rem 0; }
+        .score-box .s-sub { font-size: 0.78rem; color: #475569; }
+
+        /* Game 2 & 3 Controls */
+        .detective-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.85rem; margin-top: 1rem; }
+        .detective-btn {
+            background: white; border: 2px solid #cbd5e1; border-radius: 10px; padding: 1rem;
+            text-align: center; font-weight: 700; font-size: 1rem; cursor: pointer; transition: 0.2s;
+        }
+        .detective-btn:hover { border-color: var(--primary); background: #eff6ff; transform: translateY(-2px); }
+        .sorter-decision-modal {
+            background: #eff6ff; border: 2px solid var(--primary); border-radius: 12px;
+            padding: 1.25rem; text-align: center; margin: 1rem 0;
+        }
+        .duel-actions { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-top: 0.85rem; }
     </style>
 </head>
 <body>
 
     <header class="navbar">
-        <div class="brand">🎒 Integer Knapsack • Algoritma Greedy</div>
-        <nav class="tabs">
-            <button class="tab-btn active" onclick="openTab('tab1', this)">1. Konsep & Studi Kasus</button>
-            <button class="tab-btn" onclick="openTab('tab2', this)">2. Data & Densitas</button>
-            <button class="tab-btn" onclick="openTab('tab3', this)">3. Simulasi 3 Strategi</button>
-            <button class="tab-btn" onclick="openTab('tab4', this)">4. Komparasi Hasil</button>
-            <button class="tab-btn" onclick="openTab('tab5', this)">5. Kesimpulan & Evaluasi</button>
+        <div class="brand" onclick="navigateTo('home')">🎒 0/1 Integer Knapsack</div>
+        <nav class="nav-links">
+            <button class="nav-btn active" id="nav-home" onclick="navigateTo('home')">🏠 Home</button>
+            <button class="nav-btn" id="nav-materi" onclick="navigateTo('materi')">📘 Materi & Rumus</button>
+            <button class="nav-btn" id="nav-simulasi" onclick="navigateTo('simulasi')">⚙️ Simulation</button>
+            <button class="nav-btn" id="nav-game" onclick="navigateTo('game')">🎮 Mini-Games (3)</button>
         </nav>
     </header>
 
     <main class="container">
-        <!-- BAGIAN 1: KONSEP & STUDI KASUS -->
-        <section id="tab1" class="tab-content active">
-            <div class="card">
-                <span class="badge">Bagian 1 • Konsep Dasar & Studi Kasus</span>
-                <h1>Integer Knapsack (0/1) dengan Algoritma Greedy</h1>
-                <p>Prinsip dasar Algoritma Greedy (<em>"Take what you can get now!"</em>): membentuk solusi langkah demi langkah dengan mengambil pilihan <strong>optimum lokal</strong> terbaik pada setiap langkah tanpa bisa mundur kembali ke langkah sebelumnya.</p>
-                
-                <div class="highlight-box">
-                    <strong>Formulasi Matematis:</strong><br>
-                    Maksimasi <code>F = Σ (pᵢ · xᵢ)</code> dengan kendala kapasitas <code>Σ (wᵢ · xᵢ) ≤ K</code>, di mana <code>xᵢ ∈ {0, 1}</code> (barang dimasukkan utuh ke dalam tas atau tidak diambil sama sekali).
+        <!-- ==========================================
+             HALAMAN 1: HOME (MENU UTAMA)
+             ========================================== -->
+        <section id="view-home" class="view-section active">
+            <div class="hero-box">
+                <span class="hero-pill">Analisis Algoritma • Optimasi Kombinatorial</span>
+                <h1>0/1 Integer Knapsack</h1>
+                <p class="hero-slogan">"Optimasi Pilihan Tanpa Pecahan: Ambil Utuh atau Tinggalkan — Menguji Efisiensi Keputusan Rakus (Greedy) dalam Batas Kapasitas."</p>
+            </div>
+
+            <div class="home-menu-grid">
+                <div class="menu-portal-card" onclick="navigateTo('materi')">
+                    <div>
+                        <div class="portal-icon">📘</div>
+                        <h3>Konsep & Rumus Greedy</h3>
+                        <p>Pelajari definisi 0/1 Integer Knapsack, formulasi matematis, prinsip dasar Algoritma Greedy, serta 3 fungsi seleksinya.</p>
+                    </div>
+                    <span class="portal-cta">Buka Materi & Rumus →</span>
                 </div>
 
-                <div class="elements-grid">
-                    <div class="el-item"><strong>1. Kandidat (C):</strong> Daftar perlengkapan/barang</div>
-                    <div class="el-item"><strong>2. Solusi (S):</strong> Barang terpilih (xᵢ = 1)</div>
-                    <div class="el-item"><strong>3. Seleksi:</strong> Profit / Weight / Density</div>
-                    <div class="el-item"><strong>4. Kelayakan:</strong> Total berat + wᵢ ≤ K</div>
+                <div class="menu-portal-card" onclick="navigateTo('simulasi')">
+                    <div>
+                        <div class="portal-icon">⚙️</div>
+                        <h3>Simulation Studi Kasus</h3>
+                        <p>Uji skenario Pendakian Gunung (Optimal), Kargo Logistik (Tidak Optimal), atau buat kasusmu sendiri secara interaktif.</p>
+                    </div>
+                    <span class="portal-cta">Mulai Simulasi Kasus →</span>
                 </div>
 
-                <h3>Pilih Studi Kasus untuk Disimulasikan:</h3>
-                <div class="preset-grid">
-                    <button class="preset-card" onclick="loadGreedyPreset('gunung')">
-                        <h4>🏔️ Pendakian Gunung (Kapasitas K = 7 kg)</h4>
-                        <p>Memilih perlengkapan survival paling berharga. Pada kasus ini, strategi <strong>Greedy by Density</strong> berhasil menemukan <strong>solusi optimal (Total Nilai = 100)</strong>.</p>
-                    </button>
-                    <button class="preset-card" onclick="loadGreedyPreset('kargo')">
-                        <h4>🚚 Kargo Logistik (Kapasitas K = 10 ton)</h4>
-                        <p>Memilih muatan pengiriman bernilai tinggi. Studi kasus <em>counterexample</em> di mana <strong>ketiga strategi Greedy tidak optimal</strong> (49 vs Optimal 55).</p>
-                    </button>
+                <div class="menu-portal-card" onclick="navigateTo('game')">
+                    <div>
+                        <div class="portal-icon">🎮</div>
+                        <h3>3 Mini-Games Interaktif</h3>
+                        <p>Mainkan 3 tantangan berwaktu 60 detik: <em>Beat the Greedy</em>, <em>Algorithm Detective</em>, dan <em>Greedy Sorter</em>!</p>
+                    </div>
+                    <span class="portal-cta">Pilih Mini-Game →</span>
                 </div>
             </div>
         </section>
 
-        <!-- BAGIAN 2: PANEL INPUT & PERHITUNGAN DENSITAS -->
-        <section id="tab2" class="tab-content">
+        <!-- ==========================================
+             HALAMAN 2: MATERI & RUMUS INTEGER KNAPSACK
+             ========================================== -->
+        <section id="view-materi" class="view-section">
             <div class="card">
-                <span class="badge">Bagian 2 • Himpunan Kandidat & Nilai Densitas</span>
-                <h2>Konfigurasi Kapasitas (K) & Daftar Barang</h2>
-                
+                <div class="top-bar-nav">
+                    <span class="badge">Konsep Dasar & Formulasi Matematis</span>
+                    <button class="btn-outline" onclick="navigateTo('home')">← Kembali ke Home</button>
+                </div>
+
+                <h2>Apa itu 0/1 Integer Knapsack Problem?</h2>
+                <p><strong>Integer Knapsack Problem</strong> adalah persoalan optimasi kombinatorial di mana diberikan <em>n</em> buah objek dan sebuah wadah (<em>knapsack</em>) berkapasitas berat maksimal <strong>K</strong>. Setiap objek ke-<em>i</em> memiliki bobot (<strong>wᵢ</strong>) dan keuntungan/nilai (<strong>pᵢ</strong>). Tujuannya adalah memilih objek yang dimasukkan ke dalam wadah agar total keuntungan maksimal tanpa melebihi kapasitas.</p>
+
+                <div class="highlight-box">
+                    <strong>Mengapa disebut 0/1 (Integer)?</strong><br>
+                    Setiap objek tidak boleh dipecah atau diambil sebagian. Keputusan untuk setiap objek hanya berupa bilangan bulat biner: <strong>xᵢ = 1</strong> (diambil utuh) atau <strong>xᵢ = 0</strong> (tidak diambil sama sekali).
+                </div>
+
+                <h3>Formulasi Matematis & Fungsi Kendala</h3>
+                <div class="formula-card">
+                    <div><span>Fungsi Obyektif (Maksimasi):</span>   F = Σ (pᵢ · xᵢ)   untuk i = 1, 2, ..., n</div>
+                    <div><span>Kendala Kapasitas (Constraint):</span>   Σ (wᵢ · xᵢ) ≤ K</div>
+                    <div><span>Batasan Keputusan (Integer):</span>   xᵢ ∈ {0, 1}</div>
+                </div>
+
+                <h3>Penyelesaian dengan Algoritma Greedy</h3>
+                <p>Algoritma Greedy bekerja dengan prinsip <strong><em>"Take what you can get now!"</em></strong>—membentuk solusi langkah demi langkah dengan selalu mengambil pilihan terbaik pada saat itu (<em>optimum lokal</em>) tanpa pernah mundur kembali (<em>no backtracking</em>).</p>
+
+                <div class="elements-grid">
+                    <div class="el-item"><strong>1. Himpunan Kandidat (C)</strong><br>Seluruh daftar objek yang tersedia untuk dipilih.</div>
+                    <div class="el-item"><strong>2. Himpunan Solusi (S)</strong><br>Kumpulan objek yang lolos uji dan masuk ke tas (xᵢ = 1).</div>
+                    <div class="el-item"><strong>3. Fungsi Seleksi</strong><br>Menentukan prioritas urutan evaluasi kandidat.</div>
+                    <div class="el-item"><strong>4. Fungsi Kelayakan</strong><br>Memeriksa apakah <code>Berat Saat Ini + wᵢ ≤ K</code>.</div>
+                </div>
+
+                <h3>3 Strategi Heuristik Seleksi pada Knapsack</h3>
+                <div class="elements-grid">
+                    <div class="el-item" style="border-left:4px solid #2563eb;">
+                        <strong>1. Greedy by Profit</strong><br>Mengurutkan dan memilih objek dengan nilai keuntungan (<strong>pᵢ</strong>) terbesar terlebih dahulu.
+                    </div>
+                    <div class="el-item" style="border-left:4px solid #16a34a;">
+                        <strong>2. Greedy by Weight</strong><br>Mengurutkan dan memilih objek dengan bobot (<strong>wᵢ</strong>) paling ringan terlebih dahulu agar muat banyak.
+                    </div>
+                    <div class="el-item" style="border-left:4px solid #d97706;">
+                        <strong>3. Greedy by Density</strong><br>Mengurutkan berdasarkan rasio nilai per satuan berat (<strong>pᵢ / wᵢ</strong>) terbesar terlebih dahulu.
+                    </div>
+                </div>
+
+                <div class="pros-cons-grid">
+                    <div class="pros-card">
+                        <h3>✅ Kelebihan Algoritma Greedy</h3>
+                        <ul class="styled-list">
+                            <li><strong>Kompleksitas Cepat:</strong> Hanya membutuhkan waktu <strong>O(n log n)</strong> untuk pengurutan dan <strong>O(n)</strong> untuk seleksi, jauh lebih cepat daripada <em>Exhaustive Search</em> <strong>O(n · 2ⁿ)</strong>.</li>
+                            <li><strong>Hemat Memori:</strong> Tidak memerlukan tabel matriks 2D seperti <em>Dynamic Programming</em>.</li>
+                            <li><strong>Solusi Hampiran Baik:</strong> Efektif menghasilkan pendekatan nilai tinggi dalam waktu instan untuk data berskala besar.</li>
+                        </ul>
+                    </div>
+                    <div class="cons-card">
+                        <h3>⚠️ Kekurangan pada Integer Knapsack</h3>
+                        <ul class="styled-list">
+                            <li><strong>Tidak Menjamin Optimal:</strong> Keputusan rakus di awal sering menyisakan ruang kosong yang tidak muat diisi objek lain (terjebak di <em>pseudo-optimum</em>).</li>
+                            <li><strong>Keputusan Permanen:</strong> Objek yang sudah masuk tidak dapat dikeluarkan kembali meskipun menghalangi kombinasi objek lain yang lebih menguntungkan.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="text-align:right; margin-top:1.5rem;">
+                    <button class="btn-primary" onclick="navigateTo('simulasi')">Uji Langsung di Menu Simulation →</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             HALAMAN 3: SIMULATION (PILIH KASUS -> SIMULASI + TABEL HASIL)
+             ========================================== -->
+        <section id="view-simulasi" class="view-section">
+            <div class="card">
+                <div class="top-bar-nav">
+                    <span class="badge">Simulation • Pilih Skenario Studi Kasus</span>
+                    <button class="btn-outline" onclick="navigateTo('home')">← Kembali ke Home</button>
+                </div>
+                <h2>Pilih Kasus yang Ingin Disimulasikan</h2>
+                <p>Klik salah satu studi kasus di bawah ini untuk langsung menjalankan simulasi step-by-step beserta tabel perbandingan hasilnya:</p>
+
+                <div class="preset-grid">
+                    <button class="preset-card" onclick="selectSimCase('gunung')">
+                        <h4>🏔️ 1. Pendakian Gunung (K = 7 kg)</h4>
+                        <p>Kasus di mana <strong>Greedy by Density</strong> berhasil menemukan <strong>Solusi Optimal (Nilai = 100)</strong>.</p>
+                    </button>
+                    <button class="preset-card" onclick="selectSimCase('kargo')">
+                        <h4>🚚 2. Kargo Logistik (K = 10 ton)</h4>
+                        <p>Kasus <em>counterexample</em> di mana <strong>ketiga strategi Greedy gagal optimal</strong> (49 vs Optimal 55).</p>
+                    </button>
+                    <button class="preset-card custom-case" onclick="selectSimCase('custom')">
+                        <h4>✍️ 3. Buat Kasus Sendiri (Live Input)</h4>
+                        <p>Atur kapasitas tas dan masukkan daftar barang buatanmu sendiri untuk menguji performa Greedy.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Live Input -->
+            <div class="card" id="custom-input-panel" style="display:none;">
+                <span class="badge" style="background:#e0e7ff; color:#3730a3;">Input Data Kasus Sendiri</span>
+                <h2>Atur Kapasitas & Daftar Barang</h2>
+
                 <div class="capacity-box">
-                    <label for="capacity-input"><strong>Kapasitas Maksimal Tas (K):</strong></label>
-                    <input type="number" id="capacity-input" min="1" max="500" value="7" onchange="updateCapacity()">
+                    <div style="display:flex; align-items:center; gap:0.75rem;">
+                        <label for="capacity-input"><strong>Kapasitas Maksimal Tas (K):</strong></label>
+                        <input type="number" id="capacity-input" min="1" max="500" value="10" onchange="updateCapacity()">
+                    </div>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button type="button" class="btn-outline" onclick="generateRandomCase()">🎲 Isi Contoh Acak</button>
+                        <button type="button" class="btn-danger" onclick="clearAllItems()">🗑️ Kosongkan</button>
+                    </div>
                 </div>
 
                 <form class="add-item-form" onsubmit="addItem(event)">
@@ -213,7 +426,7 @@
                             <tr>
                                 <th>Barang (i)</th>
                                 <th>Berat (wᵢ)</th>
-                                <th>Nilai / Profit (pᵢ)</th>
+                                <th>Nilai (pᵢ)</th>
                                 <th>Densitas (pᵢ / wᵢ)</th>
                                 <th>Aksi</th>
                             </tr>
@@ -221,20 +434,12 @@
                         <tbody id="items-table-body"></tbody>
                     </table>
                 </div>
-
-                <div class="nav-footer">
-                    <button class="btn-primary" onclick="openTab('tab3', document.querySelectorAll('.tab-btn')[2])">
-                        Lanjut ke Simulasi 3 Strategi Greedy →
-                    </button>
-                </div>
             </div>
-        </section>
 
-        <!-- BAGIAN 3: SIMULASI STEP-BY-STEP 3 STRATEGI GREEDY -->
-        <section id="tab3" class="tab-content">
-            <div class="card">
-                <span class="badge">Bagian 3 • Simulasi Fungsi Seleksi & Uji Kelayakan</span>
-                <h2>Simulasi Langkah demi Langkah Algoritma Greedy</h2>
+            <!-- Arena Simulasi Step-by-Step + Visual Tas -->
+            <div class="card" id="simulation-arena">
+                <span class="badge" id="active-case-badge">Simulasi Aktif: Pendakian Gunung (K = 7 kg)</span>
+                <h2>Simulasi Langkah demi Langkah & Visualisasi Tas</h2>
 
                 <div class="strategy-selector">
                     <button class="strat-btn active" id="btn-strat-profit" onclick="selectGreedyStrategy('profit')">
@@ -258,16 +463,20 @@
 
                 <div class="bag-visual-box">
                     <div class="bag-stats">
-                        <div><strong>Kapasitas Terpakai:</strong> <span id="sim-weight-text">0 / 7</span></div>
-                        <div class="total-profit-badge">Total Nilai Sementara: <span id="sim-profit-text">0</span></div>
+                        <div>
+                            <strong>🎒 Kapasitas Tas:</strong> <span id="sim-weight-text">0 / 7 (0%)</span>
+                            <span id="sim-rem-text" style="color:#64748b; font-size:0.9rem;">• Sisa ruang: 7</span>
+                        </div>
+                        <div class="total-profit-badge">Total Nilai Terkumpul: <span id="sim-profit-text">0</span></div>
                     </div>
-                    <div class="progress-track">
-                        <div id="sim-capacity-fill" class="progress-fill" style="width: 0%;"></div>
+                    <div id="knapsack-visual-blocks" class="knapsack-container-visual">
+                        <div class="bag-empty-space">Tas masih kosong</div>
                     </div>
+                    <div id="bag-selected-pills" class="bag-chips-list"></div>
                 </div>
 
                 <div id="greedy-explanation" class="explanation-box">
-                    Pilih strategi di atas dan klik <strong>"Evaluasi Barang Berikutnya"</strong> untuk melihat urutan seleksi barang.
+                    Pilih strategi di atas dan klik <strong>"Evaluasi Barang Berikutnya"</strong> untuk memulai simulasi.
                 </div>
 
                 <div class="table-wrapper">
@@ -285,21 +494,13 @@
                         <tbody id="greedy-sim-body"></tbody>
                     </table>
                 </div>
-
-                <div class="nav-footer">
-                    <button class="btn-primary" onclick="openTab('tab4', document.querySelectorAll('.tab-btn')[3])">
-                        Lanjut ke Perbandingan Hasil →
-                    </button>
-                </div>
             </div>
-        </section>
 
-        <!-- BAGIAN 4: TABEL KOMPARASI 3 STRATEGI VS SOLUSI OPTIMAL -->
-        <section id="tab4" class="tab-content">
-            <div class="card">
-                <span class="badge">Bagian 4 • Evaluasi Optimum Global vs Sub-Optimum</span>
+            <!-- Tabel Komparasi Hasil -->
+            <div class="card" id="comparison-arena">
+                <span class="badge" style="background:#dcfce7; color:#166534;">Rekapitulasi & Tabel Perbandingan Hasil</span>
                 <h2>Perbandingan 3 Strategi Greedy vs Solusi Optimal</h2>
-                <p>Tabel berikut membandingkan keputusan biner (<code>1</code> = diambil, <code>0</code> = tidak diambil) dari ketiga strategi Greedy melawan solusi optimal eksak.</p>
+                <p>Tabel berikut merangkum keputusan biner (<code>1</code> = diambil, <code>0</code> = tidak diambil) dari ketiga strategi Greedy dibandingkan dengan solusi optimal eksak pada kasus ini:</p>
 
                 <div id="comparison-alert" class="highlight-box"></div>
 
@@ -325,83 +526,225 @@
                     </table>
                 </div>
 
-                <div class="nav-footer">
-                    <button class="btn-primary" onclick="openTab('tab5', document.querySelectorAll('.tab-btn')[4])">
-                        Lanjut ke Kesimpulan & Evaluasi →
-                    </button>
+                <div style="text-align:right; margin-top:1rem;">
+                    <button class="btn-primary" onclick="navigateTo('game')">Lanjut ke Mini-Games Interaktif →</button>
                 </div>
             </div>
         </section>
 
-        <!-- BAGIAN 5: KESIMPULAN, KELEBIHAN & KEKURANGAN -->
-        <section id="tab5" class="tab-content">
+        <!-- ==========================================
+             HALAMAN 4: ARENA 3 MINI-GAMES INTERAKTIF
+             ========================================== -->
+        <section id="view-game" class="view-section">
             <div class="card">
-                <span class="badge">Bagian 5 • Kesimpulan & Evaluasi Algoritma</span>
-                <h2>Kelebihan & Kekurangan Greedy pada Integer Knapsack</h2>
-                <p>Berdasarkan simulasi studi kasus <strong>Pendakian Gunung</strong> dan <strong>Kargo Logistik</strong> sebelumnya, berikut adalah evaluasi penerapan Algoritma Greedy pada persoalan <em>0/1 Integer Knapsack</em>:</p>
-
-                <div class="pros-cons-grid">
-                    <div class="pros-card">
-                        <h3>✅ Kelebihan Algoritma Greedy</h3>
-                        <ul class="styled-list">
-                            <li><strong>Sangat Cepat & Efisien:</strong> Kompleksitas waktu hanya <strong>O(n log n)</strong> (untuk pengurutan kandidat) diikuti 1 kali iterasi <strong>O(n)</strong>, jauh lebih cepat daripada <em>Exhaustive Search</em> <strong>O(n · 2ⁿ)</strong>.</li>
-                            <li><strong>Sederhana & Mudah Diimplementasikan:</strong> Tidak memerlukan tabel matriks berukuran besar seperti <em>Dynamic Programming</em> sehingga hemat memori (<strong>O(1)</strong> ruang tambahan).</li>
-                            <li><strong>Solusi Hampiran (Approximation) yang Baik:</strong> Untuk data berskala sangat besar di mana waktu komputasi menjadi prioritas, strategi <em>Greedy by Density</em> umumnya memberikan hasil yang mendekati optimal.</li>
-                        </ul>
-                    </div>
-
-                    <div class="cons-card">
-                        <h3>⚠️ Kekurangan pada Integer Knapsack</h3>
-                        <ul class="styled-list">
-                            <li><strong>Tidak Menjamin Solusi Optimal Global:</strong> Karena barang tidak boleh dipecah (<code>xᵢ ∈ {0, 1}</code>), keputusan rakus di awal sering menyisakan ruang kosong di tas yang tidak bisa diisi barang lain (terjebak di <em>pseudo-optimum</em>, seperti pada kasus <strong>Kargo Logistik</strong>).</li>
-                            <li><strong>Tidak Bisa Mundur (No Backtracking):</strong> Sekali barang dimasukkan ke dalam tas, keputusan tersebut bersifat permanen meskipun ternyata menghalangi kombinasi barang lain yang total nilainya lebih besar.</li>
-                            <li><strong>Bergantung pada Fungsi Seleksi:</strong> Pemilihan strategi (<em>Profit</em>, <em>Weight</em>, atau <em>Density</em>) memberikan hasil yang berbeda-beda tergantung distribusi bobot dan nilai data.</li>
-                        </ul>
+                <div class="top-bar-nav">
+                    <span class="badge">Arena Mini-Games • 3 Tantangan Interaktif</span>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button class="btn-outline" id="btn-back-gamehub" style="display:none;" onclick="showGameHub()">← Pilih Game Lain</button>
+                        <button class="btn-outline" onclick="navigateTo('home')">🏠 Home</button>
                     </div>
                 </div>
 
-                <div class="table-wrapper">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Aspek Perbandingan</th>
-                                <th>Algoritma Greedy</th>
-                                <th>Dynamic Programming</th>
-                                <th>Exhaustive Search</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Jaminan Optimal (0/1 Knapsack)</strong></td>
-                                <td>❌ Tidak selalu (Sub-optimal)</td>
-                                <td>✅ Selalu Optimal</td>
-                                <td>✅ Selalu Optimal</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Kompleksitas Waktu</strong></td>
-                                <td><strong>O(n log n)</strong> (Sangat cepat)</td>
-                                <td><strong>O(n × K)</strong> (Polinomial semu)</td>
-                                <td><strong>O(n · 2ⁿ)</strong> (Eksponensial)</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Kapan Sebaiknya Digunakan?</strong></td>
-                                <td>Saat butuh jawaban cepat untuk data sangat besar atau pada <em>Fractional Knapsack</em>.</td>
-                                <td>Saat kapasitas <strong>K</strong> wajar dan wajib mendapatkan solusi terbaik mutlak.</td>
-                                <td>Hanya untuk jumlah barang <strong>n</strong> yang sangat kecil.</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                <!-- HUB PILIHAN 3 MINI-GAMES -->
+                <div id="game-hub-screen">
+                    <h2>🎮 Pilih Tantangan Mini-Game</h2>
+                    <p>Uji ketajaman strategi dan pemahamanmu tentang Algoritma Greedy pada 0/1 Integer Knapsack melalui tiga mode permainan berwaktu 60 detik:</p>
+
+                    <div class="game-hub-grid">
+                        <div class="game-mode-card" onclick="openGameRules('beat')">
+                            <div>
+                                <span class="game-mode-tag" style="background:#dbeafe; color:#1e40af;">Game 1 • Strategi & Intuisi</span>
+                                <h3>🏆 Beat the Greedy!</h3>
+                                <p style="font-size:0.9rem; color:var(--muted); margin:0.5rem 0 1rem;">
+                                    Pilih kombinasi barang terbaik sebelum waktu 1 menit habis untuk mengalahkan skor ketiga strategi Algoritma Greedy!
+                                </p>
+                            </div>
+                            <span class="portal-cta">Baca Aturan & Mainkan →</span>
+                        </div>
+
+                        <div class="game-mode-card" onclick="openGameRules('detective')">
+                            <div>
+                                <span class="game-mode-tag" style="background:#fef3c7; color:#b45309;">Game 2 • Analisis Pola</span>
+                                <h3>🔍 Algorithm Detective</h3>
+                                <p style="font-size:0.9rem; color:var(--muted); margin:0.5rem 0 1rem;">
+                                    Amati isi tas hasil pilihan sistem, lalu tebak strategi Greedy mana (<em>Profit, Weight,</em> atau <em>Density</em>) yang sedang bekerja!
+                                </p>
+                            </div>
+                            <span class="portal-cta">Baca Aturan & Mainkan →</span>
+                        </div>
+
+                        <div class="game-mode-card" onclick="openGameRules('sorter')">
+                            <div>
+                                <span class="game-mode-tag" style="background:#dcfce7; color:#166534;">Game 3 • Pengurutan & Eksekusi</span>
+                                <h3>🧠 Greedy Sorter & Simulator</h3>
+                                <p style="font-size:0.9rem; color:var(--muted); margin:0.5rem 0 1rem;">
+                                    Urutan barang diacak! Pilih sendiri barang dengan prioritas tertinggi sesuai strategi target, lalu tentukan <strong>Masuk Tas (1)</strong> atau <strong>Tolak (0)</strong>.
+                                </p>
+                            </div>
+                            <span class="portal-cta">Baca Aturan & Mainkan →</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div class="highlight-box">
-                    <strong>Kesimpulan Utama:</strong> Algoritma Greedy bekerja sangat cepat dan sederhana untuk memecahkan persoalan optimasi, namun pada <strong>Integer Knapsack (0/1)</strong> hasilnya hanya bersifat <em>heuristik / hampiran</em>. Algoritma Greedy baru dijamin <strong>100% optimal</strong> apabila barang diperbolehkan dipecah (<em>Fractional Knapsack</em>) menggunakan strategi <em>Density (pᵢ/wᵢ)</em>.
+                <!-- LAYAR ATURAN (RULES) DINAMIS -->
+                <div id="game-rules-screen" class="rules-box" style="display:none;">
+                    <h3 id="rules-game-title" style="font-size:1.35rem; margin-top:0;">📜 Aturan Permainan</h3>
+                    <p id="rules-game-desc">Perhatikan aturan main berikut sebelum hitungan mundur 60 detik dimulai:</p>
+                    <ul class="rules-list" id="rules-game-list"></ul>
+                    <div style="text-align:center;">
+                        <button class="btn-success" onclick="launchSelectedGame()">🚀 Saya Paham, Mulai Tantangan (01:00)!</button>
+                    </div>
+                </div>
+
+                <!-- GAME 1 ARENA: BEAT THE GREEDY! -->
+                <div id="arena-game-beat" style="display:none;">
+                    <div class="game-header-bar">
+                        <div>
+                            <strong id="beat-scenario-label" style="font-size:1.05rem;">Skenario Tantangan</strong><br>
+                            <small style="color:#64748b;">Klik kartu barang di bawah untuk memilih/membatalkan</small>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:0.75rem;">
+                            <div id="timer-beat" class="timer-pill">01:00</div>
+                            <button type="button" class="btn-outline" onclick="startBeatGame()">🎲 Ganti Soal</button>
+                        </div>
+                    </div>
+
+                    <div class="bag-visual-box">
+                        <div class="bag-stats">
+                            <div><strong>🎒 Berat Pilihanmu:</strong> <span id="beat-weight-text">0 / 12</span></div>
+                            <div class="total-profit-badge">Total Nilai Pilihanmu: <span id="beat-profit-text">0</span></div>
+                        </div>
+                        <div id="beat-visual-blocks" class="knapsack-container-visual">
+                            <div class="bag-empty-space">Klik kartu barang di bawah untuk memasukkannya ke dalam tas</div>
+                        </div>
+                    </div>
+
+                    <div id="beat-overweight-alert" class="overweight-warning">
+                        ⚠️ Berat pilihanmu melebihi kapasitas maksimal tas! Lepas salah satu barang sebelum mengunci jawaban.
+                    </div>
+
+                    <div id="beat-items-grid" class="game-items-grid"></div>
+
+                    <div style="text-align:center; margin: 1.25rem 0;">
+                        <button id="btn-submit-beat" class="btn-success" onclick="finishBeatGame(false)">
+                            🏆 Kunci Jawaban & Lihat Skor!
+                        </button>
+                    </div>
+
+                    <div id="beat-result-area" style="display:none; margin-top:1.5rem;">
+                        <div id="beat-verdict-banner" class="highlight-box"></div>
+                        <div id="beat-scoreboard" class="scoreboard-grid"></div>
+                        <div style="text-align:center; margin-top:1.25rem;">
+                            <button class="btn-primary" onclick="startBeatGame()">🔄 Main Lagi dengan Soal Baru (01:00)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME 2 ARENA: ALGORITHM DETECTIVE -->
+                <div id="arena-game-detective" style="display:none;">
+                    <div class="game-header-bar">
+                        <div>
+                            <strong style="font-size:1.05rem;">🔍 Algorithm Detective • Tebak Strategi Misterius</strong><br>
+                            <small style="color:#64748b;">Skor Benar: <strong id="det-score" style="color:#16a34a;">0</strong> | Ronde: <strong id="det-round">1</strong></small>
+                        </div>
+                        <div id="timer-detective" class="timer-pill">01:00</div>
+                    </div>
+
+                    <div class="bag-visual-box">
+                        <div class="bag-stats">
+                            <div><strong>🎒 Tas Terisi oleh Strategi Rahasia:</strong> <span id="det-bag-stats">0 / 10</span></div>
+                            <div class="total-profit-badge">Profit Dihasilkan: <span id="det-bag-profit">0</span></div>
+                        </div>
+                        <div id="det-visual-blocks" class="knapsack-container-visual"></div>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Daftar Kandidat Barang</th>
+                                    <th>Berat (wᵢ)</th>
+                                    <th>Profit (pᵢ)</th>
+                                    <th>Densitas (pᵢ/wᵢ)</th>
+                                    <th>Status di Tas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="det-items-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="det-question-box">
+                        <p style="font-weight:700; text-align:center; margin-bottom:0.5rem;">Strategi Greedy manakah yang menghasilkan isi tas di atas?</p>
+                        <div class="detective-choices">
+                            <button class="detective-btn" onclick="submitDetectiveGuess('profit')">1️⃣ Greedy by Profit<br><small style="color:#64748b; font-weight:400;">Prioritas pᵢ terbesar</small></button>
+                            <button class="detective-btn" onclick="submitDetectiveGuess('weight')">2️⃣ Greedy by Weight<br><small style="color:#64748b; font-weight:400;">Prioritas wᵢ teringan</small></button>
+                            <button class="detective-btn" onclick="submitDetectiveGuess('density')">3️⃣ Greedy by Density<br><small style="color:#64748b; font-weight:400;">Prioritas pᵢ/wᵢ terbesar</small></button>
+                        </div>
+                    </div>
+
+                    <div id="det-feedback-box" class="highlight-box" style="display:none; margin-top:1rem;"></div>
+                    <div id="det-gameover-box" style="display:none; text-align:center; margin-top:1.25rem;">
+                        <div id="det-final-banner" class="highlight-box"></div>
+                        <button class="btn-primary" onclick="startDetectiveGame()">🔄 Main Detective Lagi (01:00)</button>
+                    </div>
+                </div>
+
+                <!-- GAME 3 ARENA: GREEDY SORTER & SIMULATOR -->
+                <div id="arena-game-sorter" style="display:none;">
+                    <div class="game-header-bar">
+                        <div>
+                            <strong style="font-size:1.05rem;">🧠 Greedy Sorter & Simulator</strong><br>
+                            <small style="color:#64748b;">Aturan Aktif: <strong id="sorter-strategy-target" style="color:#2563eb;">-</strong> | Skor: <strong id="sorter-score" style="color:#16a34a;">0</strong></small>
+                        </div>
+                        <div id="timer-sorter" class="timer-pill">01:00</div>
+                    </div>
+
+                    <div class="bag-visual-box">
+                        <div class="bag-stats">
+                            <div><strong>🎒 Kapasitas Terpakai:</strong> <span id="sorter-weight-text">0 / 10</span></div>
+                            <div class="total-profit-badge">Sisa Kapasitas: <span id="sorter-rem-text">10</span></div>
+                        </div>
+                        <div id="sorter-visual-blocks" class="knapsack-container-visual"></div>
+                    </div>
+
+                    <!-- Instruksi Langkah Saat Ini -->
+                    <div id="sorter-instruction-box" class="highlight-box" style="margin-bottom:1rem;">
+                        <strong>Langkah 1 (Fungsi Seleksi):</strong> Klik kartu barang yang memiliki prioritas tertinggi berikutnya sesuai aturan strategi di atas!
+                    </div>
+
+                    <!-- Panel Keputusan 1 / 0 (Muncul setelah pemain memilih kartu urutan yang benar) -->
+                    <div id="sorter-decision-panel" class="sorter-decision-modal" style="display:none;">
+                        <div style="font-size:0.85rem; color:#1e40af; font-weight:700;">✔ Urutan Seleksi Tepat! Sekarang Uji Kelayakan:</div>
+                        <h3 id="sorter-selected-title" style="font-size:1.3rem; margin:0.35rem 0;">Nama Barang</h3>
+                        <p id="sorter-selected-props" style="font-size:0.95rem;">Berat: 0 | Profit: 0</p>
+                        <div class="duel-actions">
+                            <button class="btn-success" onclick="submitSorterDecision(true)">✔ MASUKKAN KE TAS (x = 1)</button>
+                            <button class="btn-danger" style="padding:0.75rem 1.4rem; font-size:1rem;" onclick="submitSorterDecision(false)">✖ TOLAK / TIDAK MUAT (x = 0)</button>
+                        </div>
+                    </div>
+
+                    <!-- Grid Kartu Barang Acak -->
+                    <div id="sorter-items-grid" class="game-items-grid"></div>
+
+                    <div id="sorter-feedback" class="explanation-box" style="min-height:52px;">
+                        Hitung dan bandingkan nilai setiap kartu barang, lalu klik barang yang harus dievaluasi pertama kali!
+                    </div>
+
+                    <div id="sorter-gameover-box" style="display:none; text-align:center; margin-top:1.25rem;">
+                        <div id="sorter-final-banner" class="highlight-box"></div>
+                        <button class="btn-primary" onclick="startSorterGame()">🔄 Main Sorter Lagi (01:00)</button>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
 
     <script>
+        var blockColors = ['#2563eb', '#16a34a', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#ea580c', '#4f46e5'];
+
         var appState = {
+            mode: 'gunung',
+            label: 'Pendakian Gunung (K = 7 kg)',
             capacity: 7,
             items: [
                 { id: 1, name: "Tenda Ringan", weight: 3, value: 45 },
@@ -414,6 +757,8 @@
 
         var greedyPresets = {
             gunung: {
+                label: "Pendakian Gunung (K = 7 kg)",
+                badge: "Simulasi Aktif: Pendakian Gunung (K = 7 kg) • Kasus Optimal",
                 capacity: 7,
                 items: [
                     { id: 1, name: "Tenda Ringan", weight: 3, value: 45 },
@@ -424,6 +769,8 @@
                 ]
             },
             kargo: {
+                label: "Kargo Logistik (K = 10 ton)",
+                badge: "Simulasi Aktif: Kargo Logistik (K = 10 ton) • Kasus Tidak Optimal",
                 capacity: 10,
                 items: [
                     { id: 1, name: "Mesin Generator", weight: 10, value: 40 },
@@ -435,41 +782,70 @@
             }
         };
 
-        function openTab(tabId, btnElement) {
-            document.querySelectorAll('.tab-content').forEach(function(tab) { tab.classList.remove('active'); });
-            document.querySelectorAll('.tab-btn').forEach(function(btn) { btn.classList.remove('active'); });
+        // ==========================================
+        // NAVIGASI HALAMAN UTAMA
+        // ==========================================
+        function navigateTo(viewName) {
+            stopGreedyAutoPlay();
+            if (viewName !== 'game') stopAllGameTimers();
 
-            var targetTab = document.getElementById(tabId);
-            if (targetTab) targetTab.classList.add('active');
-            if (btnElement) btnElement.classList.add('active');
+            document.querySelectorAll('.view-section').forEach(function(sec) { sec.classList.remove('active'); });
+            document.querySelectorAll('.nav-btn').forEach(function(btn) { btn.classList.remove('active'); });
 
-            if (tabId === 'tab2') renderInputPanel();
-            if (tabId === 'tab3') initGreedySimulation();
-            if (tabId === 'tab4') renderComparisonTable();
+            var targetView = document.getElementById('view-' + viewName);
+            var targetNav = document.getElementById('nav-' + viewName);
+            if (targetView) targetView.classList.add('active');
+            if (targetNav) targetNav.classList.add('active');
+
+            if (viewName === 'simulasi') {
+                refreshAllSimulationViews();
+            } else if (viewName === 'game') {
+                showGameHub();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function loadGreedyPreset(key) {
-            var selected = greedyPresets[key];
-            if (!selected) return;
-            appState.capacity = selected.capacity;
-            appState.items = selected.items.map(function(item) {
-                return { id: item.id, name: item.name, weight: item.weight, value: item.value };
-            });
-            renderInputPanel();
-            var tab2Btn = document.querySelectorAll('.tab-btn')[1];
-            openTab('tab2', tab2Btn);
+        // ==========================================
+        // PENGELOLAAN STUDI KASUS & LIVE INPUT
+        // ==========================================
+        function selectSimCase(caseKey) {
+            appState.mode = caseKey;
+            var customPanel = document.getElementById('custom-input-panel');
+
+            if (caseKey === 'custom') {
+                customPanel.style.display = 'block';
+                appState.capacity = 10;
+                appState.items = [];
+                appState.label = "Kasus Buatan Sendiri (K = 10)";
+                document.getElementById('active-case-badge').textContent = "Simulasi Aktif: Kasus Buatan Sendiri (Live Input)";
+                renderInputPanel();
+                refreshAllSimulationViews();
+                document.getElementById('capacity-input').focus();
+            } else {
+                customPanel.style.display = 'none';
+                var preset = greedyPresets[caseKey];
+                appState.capacity = preset.capacity;
+                appState.label = preset.label;
+                appState.items = preset.items.map(function(it) {
+                    return { id: it.id, name: it.name, weight: it.weight, value: it.value };
+                });
+                document.getElementById('active-case-badge').textContent = preset.badge;
+                refreshAllSimulationViews();
+            }
+        }
+
+        function refreshAllSimulationViews() {
+            initGreedySimulation();
+            renderComparisonTable();
         }
 
         function renderInputPanel() {
-            var capInput = document.getElementById('capacity-input');
-            if (capInput) capInput.value = appState.capacity;
-
+            document.getElementById('capacity-input').value = appState.capacity;
             var tbody = document.getElementById('items-table-body');
-            if (!tbody) return;
             tbody.innerHTML = '';
 
             if (appState.items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Belum ada kandidat barang.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#64748b;">Daftar barang masih kosong. Tambahkan barang di form atas atau klik <strong>"Isi Contoh Acak"</strong>.</td></tr>';
                 return;
             }
 
@@ -490,6 +866,8 @@
             var val = parseInt(document.getElementById('capacity-input').value, 10);
             if (val >= 1) {
                 appState.capacity = val;
+                appState.label = "Kasus Buatan Sendiri (K = " + val + ")";
+                refreshAllSimulationViews();
             } else {
                 alert("Kapasitas K harus minimal 1.");
                 document.getElementById('capacity-input').value = appState.capacity;
@@ -506,10 +884,7 @@
             var weight = parseInt(weightInput.value, 10);
             var value = parseInt(valueInput.value, 10);
 
-            if (!name || isNaN(weight) || isNaN(value) || weight < 1 || value < 1) {
-                alert("Masukkan nama barang, berat, dan nilai yang valid.");
-                return;
-            }
+            if (!name || isNaN(weight) || isNaN(value) || weight < 1 || value < 1) return;
 
             var maxId = 0;
             appState.items.forEach(function(i) { if (i.id > maxId) maxId = i.id; });
@@ -518,14 +893,45 @@
             nameInput.value = '';
             weightInput.value = '';
             valueInput.value = '';
+            nameInput.focus();
+
             renderInputPanel();
+            refreshAllSimulationViews();
         }
 
         function removeItem(id) {
             appState.items = appState.items.filter(function(item) { return item.id !== id; });
             renderInputPanel();
+            refreshAllSimulationViews();
         }
 
+        function clearAllItems() {
+            appState.items = [];
+            renderInputPanel();
+            refreshAllSimulationViews();
+        }
+
+        function generateRandomCase() {
+            var names = ["Laptop Kerja", "Kamera DSLR", "Drone Lipat", "Powerbank", "Harddisk SSD", "Tripod Karbon"];
+            var cap = Math.floor(Math.random() * 8) + 8;
+            appState.capacity = cap;
+            appState.label = "Kasus Acak (K = " + cap + ")";
+            appState.items = [];
+            for (var i = 0; i < 5; i++) {
+                appState.items.push({
+                    id: i + 1,
+                    name: names[i],
+                    weight: Math.floor(Math.random() * 5) + 1,
+                    value: (Math.floor(Math.random() * 8) + 2) * 5
+                });
+            }
+            renderInputPanel();
+            refreshAllSimulationViews();
+        }
+
+        // ==========================================
+        // LOGIKA GREEDY & VISUALISASI TAS
+        // ==========================================
         var activeStrategy = 'profit';
         var simSteps = [];
         var simIndex = -1;
@@ -534,27 +940,21 @@
         function solveKnapsackGreedy(items, capacity, strategy) {
             var candidates = items.map(function(item, idx) {
                 return {
-                    id: item.id,
-                    name: item.name,
-                    weight: item.weight,
-                    value: item.value,
-                    originalIndex: idx,
-                    density: item.value / item.weight
+                    id: item.id, name: item.name, weight: item.weight, value: item.value,
+                    originalIndex: idx, density: item.value / item.weight,
+                    color: blockColors[idx % blockColors.length]
                 };
             });
 
-            if (strategy === 'profit') {
-                candidates.sort(function(a, b) { return b.value - a.value; });
-            } else if (strategy === 'weight') {
-                candidates.sort(function(a, b) { return a.weight - b.weight; });
-            } else if (strategy === 'density') {
-                candidates.sort(function(a, b) { return b.density - a.density; });
-            }
+            if (strategy === 'profit') candidates.sort(function(a, b) { return b.value - a.value; });
+            else if (strategy === 'weight') candidates.sort(function(a, b) { return a.weight - b.weight; });
+            else if (strategy === 'density') candidates.sort(function(a, b) { return b.density - a.density; });
 
             var currentWeight = 0;
             var currentProfit = 0;
             var decisions = new Array(items.length).fill(0);
             var steps = [];
+            var takenSoFar = [];
 
             candidates.forEach(function(cand, orderIdx) {
                 var isFeasible = (currentWeight + cand.weight <= capacity);
@@ -564,30 +964,27 @@
                     currentWeight += cand.weight;
                     currentProfit += cand.value;
                     decisions[cand.originalIndex] = 1;
-                    explanation = 'Barang <strong>' + cand.name + '</strong> diperiksa. Uji kelayakan: berat saat ini + ' + cand.weight + ' = <strong>' + currentWeight + ' ≤ ' + capacity + '</strong> (LAYAK).<br>Keputusan: Masukkan ke dalam tas (<strong>x<sub>i</sub> = 1</strong>). Total nilai menjadi <strong>' + currentProfit + '</strong>.';
+                    takenSoFar.push(cand);
+                    explanation = 'Barang <strong>' + cand.name + '</strong> diperiksa. Uji kelayakan: ' + (currentWeight - cand.weight) + ' + ' + cand.weight + ' = <strong>' + currentWeight + ' ≤ ' + capacity + '</strong> (LAYAK).<br>Keputusan: Masukkan ke dalam tas (<strong>x<sub>i</sub> = 1</strong>). Sisa ruang: <strong>' + (capacity - currentWeight) + '</strong>.';
                 } else {
                     decisions[cand.originalIndex] = 0;
-                    explanation = 'Barang <strong>' + cand.name + '</strong> diperiksa. Uji kelayakan: ' + currentWeight + ' + ' + cand.weight + ' = <strong>' + (currentWeight + cand.weight) + ' > ' + capacity + '</strong> (TIDAK LAYAK / Melebihi kapasitas tas).<br>Keputusan: Barang ditinggalkan (<strong>x<sub>i</sub> = 0</strong>).';
+                    explanation = 'Barang <strong>' + cand.name + '</strong> diperiksa. Uji kelayakan: ' + currentWeight + ' + ' + cand.weight + ' = <strong>' + (currentWeight + cand.weight) + ' > ' + capacity + '</strong> (TIDAK LAYAK / Melebihi sisa kapasitas ' + (capacity - currentWeight) + ').<br>Keputusan: Barang ditinggalkan (<strong>x<sub>i</sub> = 0</strong>).';
                 }
 
                 steps.push({
-                    order: orderIdx + 1,
-                    item: cand,
-                    feasible: isFeasible,
-                    accWeight: currentWeight,
-                    accProfit: currentProfit,
-                    explanation: explanation
+                    order: orderIdx + 1, item: cand, feasible: isFeasible,
+                    accWeight: currentWeight, accProfit: currentProfit,
+                    takenSnapshot: takenSoFar.slice(), explanation: explanation
                 });
             });
 
-            return { decisions: decisions, totalWeight: currentWeight, totalProfit: currentProfit, steps: steps };
+            return { decisions: decisions, totalWeight: currentWeight, totalProfit: currentProfit, steps: steps, takenItems: takenSoFar };
         }
 
         function selectGreedyStrategy(strategy) {
             activeStrategy = strategy;
             document.querySelectorAll('.strat-btn').forEach(function(b) { b.classList.remove('active'); });
-            var activeBtn = document.getElementById('btn-strat-' + strategy);
-            if (activeBtn) activeBtn.classList.add('active');
+            document.getElementById('btn-strat-' + strategy).classList.add('active');
             initGreedySimulation();
         }
 
@@ -597,7 +994,9 @@
             if (!tbody) return;
 
             if (appState.items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#ef4444;">Daftar barang kosong.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#64748b;">Tambahkan barang pada panel di atas untuk memulai simulasi.</td></tr>';
+                renderBagVisual(0, 0, []);
+                document.getElementById('step-counter').textContent = 'Langkah: 0 / 0';
                 return;
             }
 
@@ -611,7 +1010,7 @@
                 tr.id = 'greedy-row-' + idx;
                 tr.innerHTML =
                     '<td><strong>#' + step.order + '</strong></td>' +
-                    '<td>' + step.item.name + '</td>' +
+                    '<td><span class="color-dot" style="background:' + step.item.color + '; margin-right:6px;"></span>' + step.item.name + '</td>' +
                     '<td>' + step.item.weight + '</td>' +
                     '<td>' + step.item.value + '</td>' +
                     '<td>' + step.item.density.toFixed(2) + '</td>' +
@@ -619,21 +1018,17 @@
                 tbody.appendChild(tr);
             });
 
-            updateSimProgress(0, 0);
+            renderBagVisual(0, 0, []);
             document.getElementById('step-counter').textContent = 'Langkah: 0 / ' + simSteps.length;
 
             var stratLabel = activeStrategy === 'profit' ? 'Nilai Terbesar (pᵢ)' :
                              activeStrategy === 'weight' ? 'Berat Teringan (wᵢ)' : 'Densitas Terbesar (pᵢ/wᵢ)';
             document.getElementById('greedy-explanation').innerHTML =
-                'Daftar barang telah diurutkan berdasarkan <strong>' + stratLabel + '</strong>. Klik <strong>"Evaluasi Barang Berikutnya"</strong> untuk mulai memilih satu per satu.';
+                'Daftar barang telah diurutkan berdasarkan <strong>' + stratLabel + '</strong>. Klik <strong>"Evaluasi Barang Berikutnya"</strong> untuk mulai.';
         }
 
         function nextGreedyStep() {
-            if (simIndex >= simSteps.length - 1) {
-                stopGreedyAutoPlay();
-                return;
-            }
-
+            if (simIndex >= simSteps.length - 1) { stopGreedyAutoPlay(); return; }
             document.querySelectorAll('#greedy-sim-body tr').forEach(function(r) { r.classList.remove('active-sim-row'); });
 
             simIndex++;
@@ -651,16 +1046,14 @@
                     : '<span class="badge-skipped">✖ PENUH → Ditinggal (x = 0)</span>';
             }
 
-            updateSimProgress(step.accWeight, step.accProfit);
+            renderBagVisual(step.accWeight, step.accProfit, step.takenSnapshot);
             document.getElementById('greedy-explanation').innerHTML = step.explanation;
             document.getElementById('step-counter').textContent = 'Langkah: ' + (simIndex + 1) + ' / ' + simSteps.length;
         }
 
         function finishGreedySim() {
             stopGreedyAutoPlay();
-            while (simIndex < simSteps.length - 1) {
-                nextGreedyStep();
-            }
+            while (simIndex < simSteps.length - 1) nextGreedyStep();
         }
 
         function toggleGreedyAutoPlay() {
@@ -678,51 +1071,75 @@
         }
 
         function stopGreedyAutoPlay() {
-            if (simTimer) {
-                clearInterval(simTimer);
-                simTimer = null;
-            }
+            if (simTimer) { clearInterval(simTimer); simTimer = null; }
             var btn = document.getElementById('btn-autoplay');
             if (btn) btn.textContent = "▶ Putar Otomatis";
         }
 
-        function resetGreedySim() {
-            initGreedySimulation();
-        }
+        function resetGreedySim() { initGreedySimulation(); }
 
-        function updateSimProgress(usedW, profit) {
+        function renderBagVisual(usedW, profit, takenItems) {
             var maxK = appState.capacity;
+            var remW = Math.max(0, maxK - usedW);
             var pct = maxK > 0 ? Math.min(100, Math.round((usedW / maxK) * 100)) : 0;
+
             document.getElementById('sim-weight-text').textContent = usedW + ' / ' + maxK + ' (' + pct + '%)';
+            document.getElementById('sim-rem-text').textContent = '• Sisa ruang: ' + remW;
             document.getElementById('sim-profit-text').textContent = profit;
-            document.getElementById('sim-capacity-fill').style.width = pct + '%';
+
+            var container = document.getElementById('knapsack-visual-blocks');
+            var pillsContainer = document.getElementById('bag-selected-pills');
+            container.innerHTML = '';
+            pillsContainer.innerHTML = '';
+
+            if (takenItems.length === 0) {
+                container.innerHTML = '<div class="bag-empty-space">Tas masih kosong (Kapasitas maksimal: ' + maxK + ')</div>';
+                return;
+            }
+
+            takenItems.forEach(function(item) {
+                var widthPct = (item.weight / maxK) * 100;
+                var block = document.createElement('div');
+                block.className = 'bag-block';
+                block.style.width = widthPct + '%';
+                block.style.backgroundColor = item.color;
+                block.innerHTML = '<span>' + item.name + '</span><small>w:' + item.weight + ' | p:' + item.value + '</small>';
+                container.appendChild(block);
+
+                var pill = document.createElement('span');
+                pill.className = 'item-pill-tag';
+                pill.innerHTML = '<i class="color-dot" style="background:' + item.color + ';"></i>' + item.name + ' (w:' + item.weight + ', p:' + item.value + ')';
+                pillsContainer.appendChild(pill);
+            });
+
+            if (remW > 0) {
+                var emptySpace = document.createElement('div');
+                emptySpace.className = 'bag-empty-space';
+                emptySpace.textContent = 'Sisa: ' + remW;
+                container.appendChild(emptySpace);
+            }
         }
 
+        // ==========================================
+        // TABEL KOMPARASI HASIL
+        // ==========================================
         function getExactOptimalSolution(items, K) {
             var n = items.length;
-            var bestProfit = 0;
-            var bestWeight = 0;
-            var bestVector = new Array(n).fill(0);
+            var bestProfit = 0, bestWeight = 0, bestVector = new Array(n).fill(0);
 
             function search(idx, w, p, vec) {
                 if (idx === n) {
-                    if (p > bestProfit) {
-                        bestProfit = p;
-                        bestWeight = w;
-                        bestVector = vec.slice();
-                    }
+                    if (p > bestProfit) { bestProfit = p; bestWeight = w; bestVector = vec.slice(); }
                     return;
                 }
                 vec[idx] = 0;
                 search(idx + 1, w, p, vec);
-
                 if (w + items[idx].weight <= K) {
                     vec[idx] = 1;
                     search(idx + 1, w + items[idx].weight, p + items[idx].value, vec);
                     vec[idx] = 0;
                 }
             }
-
             search(0, 0, 0, new Array(n).fill(0));
             return { decisions: bestVector, totalWeight: bestWeight, totalProfit: bestProfit };
         }
@@ -733,7 +1150,8 @@
             if (!tbody || !alertBox) return;
 
             if (appState.items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8">Belum ada data barang.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:#64748b;">Belum ada data barang untuk dibandingkan.</td></tr>';
+                alertBox.innerHTML = 'Masukkan minimal 1 barang untuk melihat tabel perbandingan hasil.';
                 return;
             }
 
@@ -749,9 +1167,7 @@
                 html +=
                     '<tr>' +
                         '<td class="row-header">' + (i + 1) + '. ' + item.name + '</td>' +
-                        '<td>' + item.weight + '</td>' +
-                        '<td>' + item.value + '</td>' +
-                        '<td>' + dens + '</td>' +
+                        '<td>' + item.weight + '</td><td>' + item.value + '</td><td>' + dens + '</td>' +
                         '<td class="' + (resProfit.decisions[i] ? 'cell-one' : 'cell-zero') + '">' + resProfit.decisions[i] + '</td>' +
                         '<td class="' + (resWeight.decisions[i] ? 'cell-one' : 'cell-zero') + '">' + resWeight.decisions[i] + '</td>' +
                         '<td class="' + (resDensity.decisions[i] ? 'cell-one' : 'cell-zero') + '">' + resDensity.decisions[i] + '</td>' +
@@ -762,16 +1178,12 @@
             html +=
                 '<tr class="summary-row">' +
                     '<td colspan="4" style="text-align:right;"><strong>Total Berat (Kapasitas K = ' + K + ')</strong></td>' +
-                    '<td>' + resProfit.totalWeight + '</td>' +
-                    '<td>' + resWeight.totalWeight + '</td>' +
-                    '<td>' + resDensity.totalWeight + '</td>' +
+                    '<td>' + resProfit.totalWeight + '</td><td>' + resWeight.totalWeight + '</td><td>' + resDensity.totalWeight + '</td>' +
                     '<td style="background:#dcfce7;">' + resOptimal.totalWeight + '</td>' +
                 '</tr>' +
                 '<tr class="summary-row">' +
                     '<td colspan="4" style="text-align:right;"><strong>Total Nilai / Profit</strong></td>' +
-                    '<td><strong>' + resProfit.totalProfit + '</strong></td>' +
-                    '<td><strong>' + resWeight.totalProfit + '</strong></td>' +
-                    '<td><strong>' + resDensity.totalProfit + '</strong></td>' +
+                    '<td><strong>' + resProfit.totalProfit + '</strong></td><td><strong>' + resWeight.totalProfit + '</strong></td><td><strong>' + resDensity.totalProfit + '</strong></td>' +
                     '<td style="background:#16a34a; color:white;"><strong>' + resOptimal.totalProfit + '</strong></td>' +
                 '</tr>';
 
@@ -779,18 +1191,675 @@
 
             var bestGreedy = Math.max(resProfit.totalProfit, resWeight.totalProfit, resDensity.totalProfit);
             if (bestGreedy === resOptimal.totalProfit) {
-                alertBox.style.borderLeftColor = "#16a34a";
-                alertBox.style.background = "#f0fdf4";
-                alertBox.innerHTML = '<strong>✔ Solusi Optimal Tercapai:</strong> Pada studi kasus ini, strategi Greedy terbaik menghasilkan total nilai <strong>' + bestGreedy + '</strong>, sama dengan Solusi Optimal!';
+                alertBox.style.borderLeftColor = "#16a34a"; alertBox.style.background = "#f0fdf4";
+                alertBox.innerHTML = '<strong>✔ Solusi Optimal Tercapai:</strong> Strategi Greedy terbaik menghasilkan total nilai <strong>' + bestGreedy + '</strong>, sama dengan Solusi Optimal!';
             } else {
-                alertBox.style.borderLeftColor = "#ef4444";
-                alertBox.style.background = "#fef2f2";
-                alertBox.innerHTML = '<strong>⚠ Pseudo-Optimum (Greedy Belum Optimal):</strong> Total nilai tertinggi dari ketiga strategi Greedy hanya <strong>' + bestGreedy + '</strong>, sedangkan Solusi Optimal sebenarnya adalah <strong>' + resOptimal.totalProfit + '</strong>. Ini menunjukkan bahwa Algoritma Greedy tidak selalu menjamin solusi optimal pada Integer Knapsack.';
+                alertBox.style.borderLeftColor = "#ef4444"; alertBox.style.background = "#fef2f2";
+                alertBox.innerHTML = '<strong>⚠ Pseudo-Optimum (Greedy Belum Optimal):</strong> Nilai tertinggi dari ketiga strategi Greedy hanya <strong>' + bestGreedy + '</strong>, sedangkan Solusi Optimal sebenarnya adalah <strong>' + resOptimal.totalProfit + '</strong>.';
             }
         }
 
-        renderInputPanel();
-        initGreedySimulation();
+        function renderMiniBagContainer(elementId, blocks, usedW, maxK) {
+            var el = document.getElementById(elementId);
+            el.innerHTML = '';
+            if (blocks.length === 0) {
+                el.innerHTML = '<div class="bag-empty-space">Kosong</div>';
+                return;
+            }
+            blocks.forEach(function(b) {
+                var widthPct = (b.usedWeight / maxK) * 100;
+                var div = document.createElement('div');
+                div.className = 'bag-block';
+                div.style.width = widthPct + '%';
+                div.style.backgroundColor = b.color;
+                div.innerHTML = '<span>' + b.name + '</span><small>w:' + b.usedWeight + ' | p:' + Number(b.earnedProfit.toFixed(1)) + '</small>';
+                el.appendChild(div);
+            });
+            if (maxK - usedW > 0) {
+                var empty = document.createElement('div');
+                empty.className = 'bag-empty-space';
+                empty.textContent = 'Kosong: ' + (maxK - usedW);
+                el.appendChild(empty);
+            }
+        }
+
+        // ==========================================
+        // ARENA 3 MINI-GAMES (HUB, RULES, & TIMER)
+        // ==========================================
+        var currentGameMode = 'beat';
+        var activeTimerInterval = null;
+        var activeTimeLeft = 60;
+
+        var gameRulesData = {
+            beat: {
+                title: "🏆 Aturan Game 1: Beat the Greedy!",
+                desc: "Kalahkan strategi rakus dengan memilih kombinasi barang paling optimal:",
+                rules: [
+                    "⏱️ <strong>Waktu 60 Detik:</strong> Hitung mundur berjalan otomatis saat dimulai. Jika waktu habis, pilihan saat itu langsung dikunci.",
+                    "🎒 <strong>Aturan 0/1 Integer:</strong> Klik kartu barang untuk memasukkannya ke tas. Total berat <strong>tidak boleh melebihi kapasitas maksimal (K)</strong>.",
+                    "🏆 <strong>Misi Utama:</strong> Dapatkan total nilai yang lebih tinggi daripada ketiga strategi Algoritma Greedy (<em>Profit, Weight, Density</em>)."
+                ]
+            },
+            detective: {
+                title: "🔍 Aturan Game 2: Algorithm Detective",
+                desc: "Jadilah detektif algoritma dan tebak strategi di balik isi tas:",
+                rules: [
+                    "⏱️ <strong>Waktu 60 Detik:</strong> Selesaikan sebanyak mungkin ronde tebakan sebelum waktu 1 menit berakhir.",
+                    "🔎 <strong>Analisis Pola:</strong> Perhatikan isi tas yang sudah terisi oleh sistem beserta tabel berat, profit, dan densitas barang.",
+                    "🎯 <strong>Skor Cepat:</strong> Setiap tebakan strategi yang benar menambah <strong>+100 poin</strong> dan langsung membuka kasus misterius berikutnya."
+                ]
+            },
+            sorter: {
+                title: "🧠 Aturan Game 3: Greedy Sorter & Simulator",
+                desc: "Buktikan ketelitianmu menghitung prioritas sekaligus mengecek kapasitas tas secara manual:",
+                rules: [
+                    "⏱️ <strong>Waktu 60 Detik:</strong> Selesaikan sebanyak mungkin daftar barang acak sebelum waktu 1 menit berakhir.",
+                    "1️⃣ <strong>Tahap 1 — Urutkan Sendiri (Seleksi):</strong> Barang ditampilkan <strong>acak</strong>! Klik kartu barang yang memiliki prioritas tertinggi berikutnya sesuai strategi target (salah pilih urutan akan mengurangi <strong>-20 poin</strong>).",
+                    "2️⃣ <strong>Tahap 2 — Uji Kelayakan (1 / 0):</strong> Setelah memilih kartu yang tepat, putuskan apakah barang tersebut <strong>Masuk Tas (x = 1)</strong> atau <strong>Tolak (x = 0)</strong> berdasarkan sisa kapasitas (+60 poin jika benar)!"
+                ]
+            }
+        };
+
+        function stopAllGameTimers() {
+            if (activeTimerInterval) {
+                clearInterval(activeTimerInterval);
+                activeTimerInterval = null;
+            }
+        }
+
+        function hideAllGameScreens() {
+            document.getElementById('game-hub-screen').style.display = 'none';
+            document.getElementById('game-rules-screen').style.display = 'none';
+            document.getElementById('arena-game-beat').style.display = 'none';
+            document.getElementById('arena-game-detective').style.display = 'none';
+            document.getElementById('arena-game-sorter').style.display = 'none';
+        }
+
+        function showGameHub() {
+            stopAllGameTimers();
+            hideAllGameScreens();
+            document.getElementById('game-hub-screen').style.display = 'block';
+            document.getElementById('btn-back-gamehub').style.display = 'none';
+        }
+
+        function openGameRules(mode) {
+            stopAllGameTimers();
+            currentGameMode = mode;
+            hideAllGameScreens();
+            document.getElementById('btn-back-gamehub').style.display = 'inline-block';
+
+            var data = gameRulesData[mode];
+            document.getElementById('rules-game-title').textContent = data.title;
+            document.getElementById('rules-game-desc').textContent = data.desc;
+
+            var listHtml = '';
+            data.rules.forEach(function(r) {
+                listHtml += '<li><div>' + r + '</div></li>';
+            });
+            document.getElementById('rules-game-list').innerHTML = listHtml;
+            document.getElementById('game-rules-screen').style.display = 'block';
+        }
+
+        function launchSelectedGame() {
+            if (currentGameMode === 'beat') startBeatGame();
+            else if (currentGameMode === 'detective') startDetectiveGame();
+            else if (currentGameMode === 'sorter') startSorterGame();
+        }
+
+        function startCountdown(displayElementId, onTimeUpCallback) {
+            stopAllGameTimers();
+            activeTimeLeft = 60;
+            updateSharedTimerUI(displayElementId, false);
+
+            activeTimerInterval = setInterval(function() {
+                activeTimeLeft--;
+                updateSharedTimerUI(displayElementId, false);
+                if (activeTimeLeft <= 0) {
+                    stopAllGameTimers();
+                    onTimeUpCallback();
+                }
+            }, 1000);
+        }
+
+        function updateSharedTimerUI(displayElementId, isFinished) {
+            var el = document.getElementById(displayElementId);
+            if (!el) return;
+            var mins = Math.floor(activeTimeLeft / 60);
+            var secs = activeTimeLeft % 60;
+            el.textContent = (mins < 10 ? '0' : '') + mins + ':' + (secs < 10 ? '0' : '') + secs;
+            if (activeTimeLeft <= 10 && !isFinished) el.classList.add('urgent');
+            else el.classList.remove('urgent');
+        }
+
+        // ------------------------------------------
+        // GAME 1: BEAT THE GREEDY!
+        // ------------------------------------------
+        var beatCapacity = 12;
+        var beatItems = [];
+        var beatSelectedIds = [];
+        var isBeatFinished = false;
+        var trapIndex = 0;
+
+        var trapScenarios = [
+            {
+                name: "Misi 1: Ekspedisi Antariksa (Kapasitas K = 12)",
+                capacity: 12,
+                items: [
+                    { id: 1, name: "Reaktor Mini", weight: 12, value: 60 },
+                    { id: 2, name: "Modul Oksigen", weight: 6, value: 42 },
+                    { id: 3, name: "Panel Radiasi", weight: 6, value: 36 },
+                    { id: 4, name: "Sensor Mikro", weight: 2, value: 18 },
+                    { id: 5, name: "Baterai Cadangan", weight: 3, value: 12 }
+                ]
+            },
+            {
+                name: "Misi 2: Evakuasi Bencana (Kapasitas K = 15)",
+                capacity: 15,
+                items: [
+                    { id: 1, name: "Genset Darurat", weight: 15, value: 75 },
+                    { id: 2, name: "Tenda Posko", weight: 8, value: 52 },
+                    { id: 3, name: "Pompa Air Bersih", weight: 7, value: 45 },
+                    { id: 4, name: "Kotak P3K", weight: 2, value: 20 },
+                    { id: 5, name: "Radio Komunikasi", weight: 3, value: 15 }
+                ]
+            },
+            {
+                name: "Misi 3: Kontainer Pelabuhan (Kapasitas K = 20)",
+                capacity: 20,
+                items: [
+                    { id: 1, name: "Turbin Baja", weight: 20, value: 100 },
+                    { id: 2, name: "Server Cloud", weight: 11, value: 70 },
+                    { id: 3, name: "Baterai Lithium", weight: 9, value: 55 },
+                    { id: 4, name: "Chipset AI", weight: 2, value: 22 },
+                    { id: 5, name: "Kabel Optik", weight: 4, value: 16 }
+                ]
+            }
+        ];
+
+        function startBeatGame() {
+            hideAllGameScreens();
+            document.getElementById('arena-game-beat').style.display = 'block';
+
+            var sc = trapScenarios[trapIndex % trapScenarios.length];
+            trapIndex++;
+            beatCapacity = sc.capacity;
+            beatItems = sc.items.map(function(it, idx) {
+                return { id: it.id, name: it.name, weight: it.weight, value: it.value, color: blockColors[idx % blockColors.length] };
+            });
+
+            document.getElementById('beat-scenario-label').textContent = sc.name;
+            beatSelectedIds = [];
+            isBeatFinished = false;
+            document.getElementById('beat-result-area').style.display = 'none';
+
+            renderBeatUI();
+            startCountdown('timer-beat', function() { finishBeatGame(true); });
+        }
+
+        function toggleBeatItem(id) {
+            if (isBeatFinished) return;
+            var idx = beatSelectedIds.indexOf(id);
+            if (idx === -1) beatSelectedIds.push(id);
+            else beatSelectedIds.splice(idx, 1);
+            renderBeatUI();
+        }
+
+        function renderBeatUI() {
+            var grid = document.getElementById('beat-items-grid');
+            grid.innerHTML = '';
+
+            var usedW = 0, totalP = 0, chosenObjs = [];
+            beatItems.forEach(function(item) {
+                var isSelected = beatSelectedIds.indexOf(item.id) !== -1;
+                if (isSelected) { usedW += item.weight; totalP += item.value; chosenObjs.push(item); }
+
+                var card = document.createElement('div');
+                card.className = 'game-item-card' + (isSelected ? ' selected' : '') + (isBeatFinished ? ' locked' : '');
+                card.onclick = function() { toggleBeatItem(item.id); };
+                card.innerHTML =
+                    '<div class="check-icon">✔</div>' +
+                    '<div class="game-item-title"><span class="color-dot" style="background:' + item.color + '; margin-right:6px;"></span>' + item.name + '</div>' +
+                    '<div class="game-item-stats">' +
+                        '<span>Berat: <strong>' + item.weight + '</strong></span>' +
+                        '<span>Nilai: <strong>' + item.value + '</strong></span>' +
+                    '</div>';
+                grid.appendChild(card);
+            });
+
+            var isOver = usedW > beatCapacity;
+            document.getElementById('beat-weight-text').textContent = usedW + ' / ' + beatCapacity;
+            document.getElementById('beat-profit-text').textContent = totalP;
+            document.getElementById('beat-overweight-alert').style.display = isOver ? 'block' : 'none';
+
+            var submitBtn = document.getElementById('btn-submit-beat');
+            submitBtn.disabled = isOver || isBeatFinished;
+            submitBtn.style.opacity = (isOver || isBeatFinished) ? '0.5' : '1';
+
+            var visualBox = document.getElementById('beat-visual-blocks');
+            visualBox.innerHTML = '';
+            if (chosenObjs.length === 0) {
+                visualBox.innerHTML = '<div class="bag-empty-space">Klik kartu barang di bawah untuk memasukkannya ke dalam tas</div>';
+            } else {
+                chosenObjs.forEach(function(it) {
+                    var pct = Math.min(100, (it.weight / beatCapacity) * 100);
+                    var b = document.createElement('div');
+                    b.className = 'bag-block';
+                    b.style.width = pct + '%';
+                    b.style.backgroundColor = isOver ? '#ef4444' : it.color;
+                    b.innerHTML = '<span>' + it.name + '</span><small>w:' + it.weight + ' | p:' + it.value + '</small>';
+                    visualBox.appendChild(b);
+                });
+                if (!isOver && beatCapacity - usedW > 0) {
+                    var rem = document.createElement('div');
+                    rem.className = 'bag-empty-space';
+                    rem.textContent = 'Sisa: ' + (beatCapacity - usedW);
+                    visualBox.appendChild(rem);
+                }
+            }
+        }
+
+        function finishBeatGame(isTimeUp) {
+            var playerW = 0, playerP = 0;
+            beatItems.forEach(function(it) {
+                if (beatSelectedIds.indexOf(it.id) !== -1) { playerW += it.weight; playerP += it.value; }
+            });
+
+            var isDisqualified = false;
+            if (playerW > beatCapacity) {
+                if (!isTimeUp) return;
+                isDisqualified = true;
+                playerP = 0;
+            }
+
+            stopAllGameTimers();
+            isBeatFinished = true;
+            updateSharedTimerUI('timer-beat', true);
+            renderBeatUI();
+
+            var resProfit = solveKnapsackGreedy(beatItems, beatCapacity, 'profit');
+            var resWeight = solveKnapsackGreedy(beatItems, beatCapacity, 'weight');
+            var resDensity = solveKnapsackGreedy(beatItems, beatCapacity, 'density');
+            var resOptimal = getExactOptimalSolution(beatItems, beatCapacity);
+
+            var bestGreedy = Math.max(resProfit.totalProfit, resWeight.totalProfit, resDensity.totalProfit);
+            var timeSpent = 60 - activeTimeLeft;
+            var timeNote = isTimeUp ? '⏱️ <strong>Waktu Habis!</strong> ' : '⏱️ Selesai dalam <strong>' + timeSpent + ' detik</strong>. ';
+            var banner = document.getElementById('beat-verdict-banner');
+
+            if (isDisqualified) {
+                banner.style.borderLeftColor = '#ef4444'; banner.style.background = '#fef2f2';
+                banner.innerHTML = timeNote + 'Berat barang melebihi kapasitas maksimal (<strong>' + playerW + ' > ' + beatCapacity + '</strong>), skor tidak sah (0).';
+            } else if (playerP > bestGreedy && playerP === resOptimal.totalProfit) {
+                banner.style.borderLeftColor = '#16a34a'; banner.style.background = '#f0fdf4';
+                banner.innerHTML = timeNote + '<br><strong>🎉 LUAR BIASA! KAMU MENGALAHKAN GREEDY & MENCAPAI OPTIMAL!</strong> Skormu (<strong>' + playerP + '</strong>) mengalahkan skor tertinggi Greedy (<strong>' + bestGreedy + '</strong>).';
+            } else if (playerP > bestGreedy) {
+                banner.style.borderLeftColor = '#2563eb'; banner.style.background = '#eff6ff';
+                banner.innerHTML = timeNote + '<br><strong>👏 HEBAT! KAMU MENGALAHKAN GREEDY!</strong> Skormu (<strong>' + playerP + '</strong>) melampaui skor terbaik Greedy (<strong>' + bestGreedy + '</strong>).';
+            } else if (playerP === resOptimal.totalProfit) {
+                banner.style.borderLeftColor = '#16a34a'; banner.style.background = '#f0fdf4';
+                banner.innerHTML = timeNote + '<br><strong>✅ SKOR SEMPURNA!</strong> Kamu dan Algoritma Greedy sama-sama menemukan solusi optimal (<strong>' + playerP + '</strong>).';
+            } else {
+                banner.style.borderLeftColor = '#d97706'; banner.style.background = '#fffbeb';
+                banner.innerHTML = timeNote + '<br><strong>💡 HAMPIR BERHASIL!</strong> Skormu <strong>' + playerP + '</strong>, sedangkan skor terbaik Greedy <strong>' + bestGreedy + '</strong> dan Optimal <strong>' + resOptimal.totalProfit + '</strong>.';
+            }
+
+            document.getElementById('beat-scoreboard').innerHTML =
+                '<div class="score-box player-box"><div class="s-label">👤 Pilihanmu</div><div class="s-val">' + playerP + '</div><div class="s-sub">Berat: ' + playerW + ' / ' + beatCapacity + '</div></div>' +
+                '<div class="score-box"><div class="s-label">Greedy by Profit</div><div class="s-val">' + resProfit.totalProfit + '</div><div class="s-sub">Berat: ' + resProfit.totalWeight + ' / ' + beatCapacity + '</div></div>' +
+                '<div class="score-box"><div class="s-label">Greedy by Weight</div><div class="s-val">' + resWeight.totalProfit + '</div><div class="s-sub">Berat: ' + resWeight.totalWeight + ' / ' + beatCapacity + '</div></div>' +
+                '<div class="score-box"><div class="s-label">Greedy by Density</div><div class="s-val">' + resDensity.totalProfit + '</div><div class="s-sub">Berat: ' + resDensity.totalWeight + ' / ' + beatCapacity + '</div></div>' +
+                '<div class="score-box optimal-box"><div class="s-label">🏆 Solusi Optimal</div><div class="s-val">' + resOptimal.totalProfit + '</div><div class="s-sub">Berat: ' + resOptimal.totalWeight + ' / ' + beatCapacity + '</div></div>';
+
+            document.getElementById('beat-result-area').style.display = 'block';
+        }
+
+        // ------------------------------------------
+        // GAME 2: ALGORITHM DETECTIVE
+        // ------------------------------------------
+        var detScore = 0;
+        var detRound = 1;
+        var detSecretStrategy = 'profit';
+        var isDetFinished = false;
+
+        var detectiveCases = [
+            {
+                capacity: 10,
+                secret: 'profit',
+                items: [
+                    { id: 1, name: "Server Rak", weight: 9, value: 90 },
+                    { id: 2, name: "Router Core", weight: 3, value: 45 },
+                    { id: 3, name: "Switch Hub", weight: 3, value: 42 },
+                    { id: 4, name: "Kabel Patch", weight: 1, value: 12 }
+                ]
+            },
+            {
+                capacity: 10,
+                secret: 'weight',
+                items: [
+                    { id: 1, name: "Baterai UPS", weight: 8, value: 95 },
+                    { id: 2, name: "Sensor Suhu", weight: 2, value: 10 },
+                    { id: 3, name: "Kabel USB", weight: 3, value: 12 },
+                    { id: 4, name: "Adaptor Mini", weight: 4, value: 16 }
+                ]
+            },
+            {
+                capacity: 10,
+                secret: 'density',
+                items: [
+                    { id: 1, name: "Kamera Studio", weight: 10, value: 85 },
+                    { id: 2, name: "Lensa Prime", weight: 4, value: 48 },
+                    { id: 3, name: "Mic Wireless", weight: 3, value: 33 },
+                    { id: 4, name: "Baterai Grip", weight: 5, value: 20 }
+                ]
+            },
+            {
+                capacity: 12,
+                secret: 'profit',
+                items: [
+                    { id: 1, name: "Drone Pemetaan", weight: 11, value: 110 },
+                    { id: 2, name: "GPS Geodetik", weight: 5, value: 65 },
+                    { id: 3, name: "Laser Meter", weight: 5, value: 60 },
+                    { id: 4, name: "Kompas Digital", weight: 1, value: 10 }
+                ]
+            }
+        ];
+        var detCaseIdx = 0;
+
+        function startDetectiveGame() {
+            hideAllGameScreens();
+            document.getElementById('arena-game-detective').style.display = 'block';
+            detScore = 0;
+            detRound = 1;
+            isDetFinished = false;
+            document.getElementById('det-question-box').style.display = 'block';
+            document.getElementById('det-gameover-box').style.display = 'none';
+            document.getElementById('det-feedback-box').style.display = 'none';
+
+            loadDetectiveRound();
+            startCountdown('timer-detective', finishDetectiveGame);
+        }
+
+        function loadDetectiveRound() {
+            document.getElementById('det-score').textContent = detScore;
+            document.getElementById('det-round').textContent = detRound;
+
+            var c = detectiveCases[detCaseIdx % detectiveCases.length];
+            detCaseIdx++;
+            detSecretStrategy = c.secret;
+
+            var coloredItems = c.items.map(function(it, idx) {
+                return { id: it.id, name: it.name, weight: it.weight, value: it.value, color: blockColors[idx % blockColors.length] };
+            });
+
+            var solved = solveKnapsackGreedy(coloredItems, c.capacity, detSecretStrategy);
+            document.getElementById('det-bag-stats').textContent = solved.totalWeight + ' / ' + c.capacity;
+            document.getElementById('det-bag-profit').textContent = solved.totalProfit;
+
+            var blocks = solved.takenItems.map(function(it) {
+                return { name: it.name, usedWeight: it.weight, earnedProfit: it.value, color: it.color };
+            });
+            renderMiniBagContainer('det-visual-blocks', blocks, solved.totalWeight, c.capacity);
+
+            var tbody = document.getElementById('det-items-body');
+            tbody.innerHTML = '';
+            coloredItems.forEach(function(it, idx) {
+                var isTaken = solved.decisions[idx] === 1;
+                var dens = (it.value / it.weight).toFixed(2);
+                var tr = document.createElement('tr');
+                tr.innerHTML =
+                    '<td><span class="color-dot" style="background:' + it.color + '; margin-right:6px;"></span><strong>' + it.name + '</strong></td>' +
+                    '<td>' + it.weight + '</td>' +
+                    '<td>' + it.value + '</td>' +
+                    '<td><span class="density-pill">' + dens + '</span></td>' +
+                    '<td>' + (isTaken ? '<span class="badge-taken">✔ Masuk Tas (1)</span>' : '<span class="badge-skipped">✖ Ditinggal (0)</span>') + '</td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        function submitDetectiveGuess(guess) {
+            if (isDetFinished) return;
+            var fb = document.getElementById('det-feedback-box');
+            fb.style.display = 'block';
+
+            var stratNames = { profit: "Greedy by Profit (pᵢ terbesar)", weight: "Greedy by Weight (wᵢ teringan)", density: "Greedy by Density (pᵢ/wᵢ terbesar)" };
+
+            if (guess === detSecretStrategy) {
+                detScore += 100;
+                fb.style.borderLeftColor = '#16a34a'; fb.style.background = '#f0fdf4';
+                fb.innerHTML = '<strong>✔ TEPAT (+100 Poin)!</strong> Kombinasi barang di atas memang dipilih menggunakan <strong>' + stratNames[detSecretStrategy] + '</strong>.';
+            } else {
+                fb.style.borderLeftColor = '#ef4444'; fb.style.background = '#fef2f2';
+                fb.innerHTML = '<strong>✖ KURANG TEPAT!</strong> Strategi sebenarnya yang bekerja adalah <strong>' + stratNames[detSecretStrategy] + '</strong>.';
+            }
+
+            detRound++;
+            loadDetectiveRound();
+        }
+
+        function finishDetectiveGame() {
+            isDetFinished = true;
+            updateSharedTimerUI('timer-detective', true);
+            document.getElementById('det-question-box').style.display = 'none';
+            document.getElementById('det-feedback-box').style.display = 'none';
+            document.getElementById('det-gameover-box').style.display = 'block';
+
+            document.getElementById('det-final-banner').innerHTML =
+                '<strong>⏱️ Waktu 1 Menit Selesai!</strong><br>Kamu berhasil menyelesaikan <strong>' + (detRound - 1) + ' kasus misteri</strong> dengan total skor akhir: <strong style="font-size:1.3rem; color:#16a34a;">' + detScore + ' Poin</strong>!';
+        }
+
+        // ------------------------------------------
+        // GAME 3: GREEDY SORTER & SIMULATOR (URUTKAN SENDIRI + CEK KAPASITAS)
+        // ------------------------------------------
+        var sorterScore = 0;
+        var sorterCapacity = 10;
+        var sorterUsedWeight = 0;
+        var sorterItems = []; // Barang dalam urutan acak untuk ditampilkan sebagai kartu
+        var sorterEvaluatedIds = []; // ID barang yang sudah selesai dievaluasi
+        var sorterActiveItemId = null; // ID barang yang sedang dipilih untuk diuji kapasitasnya
+        var sorterTakenBlocks = [];
+        var sorterStratKey = 'density';
+        var isSorterFinished = false;
+
+        var sorterStratLabels = {
+            profit: "Greedy by Profit (Pilih Nilai pᵢ Terbesar Dulu)",
+            weight: "Greedy by Weight (Pilih Berat wᵢ Teringan Dulu)",
+            density: "Greedy by Density (Pilih Rasio pᵢ/wᵢ Terbesar Dulu)"
+        };
+
+        function startSorterGame() {
+            hideAllGameScreens();
+            document.getElementById('arena-game-sorter').style.display = 'block';
+            sorterScore = 0;
+            isSorterFinished = false;
+            document.getElementById('sorter-gameover-box').style.display = 'none';
+            document.getElementById('sorter-score').textContent = '0';
+
+            setupNextSorterBatch();
+            startCountdown('timer-sorter', finishSorterGame);
+        }
+
+        function setupNextSorterBatch() {
+            var strats = ['profit', 'weight', 'density'];
+            sorterStratKey = strats[Math.floor(Math.random() * strats.length)];
+            document.getElementById('sorter-strategy-target').textContent = sorterStratLabels[sorterStratKey];
+
+            sorterCapacity = Math.floor(Math.random() * 6) + 10; // Kapasitas 10 - 15
+            sorterUsedWeight = 0;
+            sorterEvaluatedIds = [];
+            sorterActiveItemId = null;
+            sorterTakenBlocks = [];
+
+            var poolNames = ["Modul AI", "Baterai Sel", "Sensor Lidar", "Kamera Termal", "Antena Satelit"];
+            var usedMetrics = [];
+            sorterItems = [];
+
+            // Buat 5 barang dengan nilai metrik yang unik agar urutan prioritas tidak ambigu
+            for (var i = 0; i < 5; i++) {
+                var w, p, metricVal;
+                var attempts = 0;
+                do {
+                    w = Math.floor(Math.random() * 6) + 2;
+                    p = (Math.floor(Math.random() * 9) + 2) * 5;
+                    metricVal = (sorterStratKey === 'profit') ? p :
+                                (sorterStratKey === 'weight') ? w : Number((p / w).toFixed(2));
+                    attempts++;
+                } while (usedMetrics.indexOf(metricVal) !== -1 && attempts < 30);
+
+                usedMetrics.push(metricVal);
+                sorterItems.push({
+                    id: i + 1,
+                    name: poolNames[i],
+                    weight: w,
+                    value: p,
+                    density: p / w,
+                    color: blockColors[i % blockColors.length]
+                });
+            }
+
+            renderSorterUI();
+        }
+
+        function getNextExpectedItemId() {
+            var remaining = sorterItems.filter(function(it) {
+                return sorterEvaluatedIds.indexOf(it.id) === -1;
+            });
+            if (remaining.length === 0) return null;
+
+            remaining.sort(function(a, b) {
+                if (sorterStratKey === 'profit') return b.value - a.value;
+                if (sorterStratKey === 'weight') return a.weight - b.weight;
+                return b.density - a.density;
+            });
+            return remaining[0].id;
+        }
+
+        function handleSorterCardClick(id) {
+            if (isSorterFinished) return;
+            if (sorterEvaluatedIds.indexOf(id) !== -1) return; // Sudah dievaluasi
+            if (sorterActiveItemId !== null) return; // Selesaikan dulu keputusan 1/0 untuk kartu yang sedang dipilih
+
+            var expectedId = getNextExpectedItemId();
+            var fb = document.getElementById('sorter-feedback');
+
+            if (id === expectedId) {
+                // Pemain berhasil mengurutkan dengan benar!
+                sorterActiveItemId = id;
+                var chosen = sorterItems.find(function(it) { return it.id === id; });
+
+                document.getElementById('sorter-instruction-box').style.display = 'none';
+                document.getElementById('sorter-decision-panel').style.display = 'block';
+                document.getElementById('sorter-selected-title').textContent = chosen.name;
+                document.getElementById('sorter-selected-props').innerHTML =
+                    'Berat barang: <strong>' + chosen.weight + '</strong>  |  Sisa kapasitas tas saat ini: <strong>' + (sorterCapacity - sorterUsedWeight) + '</strong>';
+
+                fb.style.borderLeftColor = '#2563eb'; fb.style.background = '#eff6ff';
+                fb.innerHTML = '<strong>👍 Urutan Prioritas Benar!</strong> Sekarang tentukan apakah <strong>' + chosen.name + '</strong> muat ke dalam tas atau harus ditolak.';
+                renderSorterUI();
+            } else {
+                // Salah urutan prioritas
+                sorterScore = Math.max(0, sorterScore - 20);
+                document.getElementById('sorter-score').textContent = sorterScore;
+                var hintText = sorterStratKey === 'profit' ? 'nilai Profit (pᵢ) terbesar' :
+                               sorterStratKey === 'weight' ? 'bobot (wᵢ) paling ringan' : 'rasio Densitas (pᵢ/wᵢ) terbesar';
+                fb.style.borderLeftColor = '#ef4444'; fb.style.background = '#fef2f2';
+                fb.innerHTML = '<strong>✖ Urutan Salah (-20 Poin)!</strong> Belum saatnya mengevaluasi barang ini. Cari barang tersisa dengan <strong>' + hintText + '</strong>!';
+            }
+        }
+
+        function submitSorterDecision(playerSaysTake) {
+            if (isSorterFinished || sorterActiveItemId === null) return;
+
+            var current = sorterItems.find(function(it) { return it.id === sorterActiveItemId; });
+            var actuallyFeasible = (sorterUsedWeight + current.weight <= sorterCapacity);
+            var fb = document.getElementById('sorter-feedback');
+
+            if (playerSaysTake === actuallyFeasible) {
+                sorterScore += 60;
+                fb.style.borderLeftColor = '#16a34a'; fb.style.background = '#f0fdf4';
+                fb.innerHTML = actuallyFeasible
+                    ? '<strong>✔ EKSEKUSI TEPAT (+60 Poin)!</strong> ' + sorterUsedWeight + ' + ' + current.weight + ' ≤ ' + sorterCapacity + ', barang dimasukkan (x = 1). Pilih urutan berikutnya!'
+                    : '<strong>✔ EKSEKUSI TEPAT (+60 Poin)!</strong> ' + sorterUsedWeight + ' + ' + current.weight + ' > ' + sorterCapacity + ', barang ditolak (x = 0). Pilih urutan berikutnya!';
+            } else {
+                sorterScore = Math.max(0, sorterScore - 20);
+                fb.style.borderLeftColor = '#ef4444'; fb.style.background = '#fef2f2';
+                fb.innerHTML = actuallyFeasible
+                    ? '<strong>✖ KELIRU (-20 Poin)!</strong> Sisa kapasitas (' + (sorterCapacity - sorterUsedWeight) + ') sebenarnya masih cukup untuk ' + current.name + '.'
+                    : '<strong>✖ KELIRU (-20 Poin)!</strong> Berat ' + current.weight + ' melebihi sisa kapasitas (' + (sorterCapacity - sorterUsedWeight) + '), seharusnya ditolak!';
+            }
+
+            if (actuallyFeasible) {
+                sorterUsedWeight += current.weight;
+                sorterTakenBlocks.push({
+                    name: current.name, usedWeight: current.weight,
+                    earnedProfit: current.value, color: current.color
+                });
+            }
+
+            sorterEvaluatedIds.push(current.id);
+            sorterActiveItemId = null;
+
+            document.getElementById('sorter-score').textContent = sorterScore;
+            document.getElementById('sorter-decision-panel').style.display = 'none';
+            document.getElementById('sorter-instruction-box').style.display = 'block';
+
+            if (sorterEvaluatedIds.length >= sorterItems.length) {
+                fb.innerHTML = '<strong>🎉 Semua Barang Selesai Dievaluasi!</strong> Memuat paket soal acak berikutnya...';
+                setupNextSorterBatch();
+            } else {
+                renderSorterUI();
+            }
+        }
+
+        function renderSorterUI() {
+            document.getElementById('sorter-weight-text').textContent = sorterUsedWeight + ' / ' + sorterCapacity;
+            document.getElementById('sorter-rem-text').textContent = (sorterCapacity - sorterUsedWeight);
+            renderMiniBagContainer('sorter-visual-blocks', sorterTakenBlocks, sorterUsedWeight, sorterCapacity);
+
+            var grid = document.getElementById('sorter-items-grid');
+            grid.innerHTML = '';
+
+            sorterItems.forEach(function(item) {
+                var isDone = sorterEvaluatedIds.indexOf(item.id) !== -1;
+                var isSelected = (sorterActiveItemId === item.id);
+                var isLocked = isDone || isSorterFinished || (sorterActiveItemId !== null && !isSelected);
+
+                var card = document.createElement('div');
+                card.className = 'game-item-card' +
+                    (isSelected ? ' selected' : '') +
+                    (isDone ? ' evaluated-done' : (isLocked ? ' locked' : ''));
+                card.onclick = function() { handleSorterCardClick(item.id); };
+
+                var statusBadge = isDone ? '<span style="font-size:0.75rem; color:#64748b; font-weight:700;">✔ Selesai</span>' : '';
+                card.innerHTML =
+                    '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">' +
+                        '<span class="game-item-title" style="padding:0; margin:0;"><span class="color-dot" style="background:' + item.color + '; margin-right:6px;"></span>' + item.name + '</span>' +
+                        statusBadge +
+                    '</div>' +
+                    '<div class="game-item-stats">' +
+                        '<span>Berat: <strong>' + item.weight + '</strong></span>' +
+                        '<span>Profit: <strong>' + item.value + '</strong></span>' +
+                    '</div>' +
+                    '<div style="margin-top:0.4rem; font-size:0.82rem; color:#0369a1; font-weight:700;">' +
+                        'Densitas (p/w): ' + item.density.toFixed(2) +
+                    '</div>';
+                grid.appendChild(card);
+            });
+        }
+
+        function finishSorterGame() {
+            isSorterFinished = true;
+            updateSharedTimerUI('timer-sorter', true);
+            document.getElementById('sorter-decision-panel').style.display = 'none';
+            document.getElementById('sorter-instruction-box').style.display = 'none';
+            document.getElementById('sorter-gameover-box').style.display = 'block';
+            renderSorterUI();
+
+            document.getElementById('sorter-final-banner').innerHTML =
+                '<strong>⏱️ Waktu 1 Menit Selesai!</strong><br>Skor akhir ketepatan pengurutan & uji kelayakanmu adalah: <strong style="font-size:1.3rem; color:#16a34a;">' + sorterScore + ' Poin</strong>!';
+        }
+
+        // Inisialisasi awal
+        refreshAllSimulationViews();
     </script>
 </body>
 </html>
